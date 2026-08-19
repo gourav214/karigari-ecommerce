@@ -4,7 +4,7 @@ import type { BlogPost } from "@/types";
 
 export default function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group overflow-hidden rounded-lg border border-transparent bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-border hover:shadow-xl dark:bg-surface-dark">
+    <article className="card-craft group overflow-hidden rounded-[2px]">
       <Link href={`/blog/${post.slug}`} className="relative block aspect-[16/9] overflow-hidden bg-gradient-to-br from-surface-hover to-primary-50">
         {post.cover_image ? (
           <Image
@@ -20,7 +20,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
       </Link>
       <div className="p-6">
         {post.category && (
-          <span className="text-[11px] uppercase tracking-[0.08em] text-primary-dark">{post.category}</span>
+          <span className="eyebrow">{post.category}</span>
         )}
         <Link href={`/blog/${post.slug}`}>
           <h3 className="mt-1.5 font-heading text-xl font-semibold leading-snug">{post.title}</h3>

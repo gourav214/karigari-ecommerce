@@ -74,7 +74,7 @@ export default function ReviewsSection({
       ) : (
         <ul className="mt-6 space-y-6">
           {reviews.map((review) => (
-            <li key={review.id} className="rounded-md border border-border bg-surface p-5 dark:bg-surface-dark">
+            <li key={review.id} className="rounded-[2px] border border-border bg-surface p-5 dark:bg-surface-dark">
               <div className="flex items-center justify-between">
                 <p className="font-medium">{review.name}</p>
                 <StarRating value={review.rating} size="sm" />
@@ -85,7 +85,7 @@ export default function ReviewsSection({
         </ul>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 max-w-lg rounded-md border border-border bg-surface p-6 dark:bg-surface-dark">
+      <form onSubmit={handleSubmit} className="mt-8 max-w-lg rounded-[2px] border border-border bg-surface p-6 dark:bg-surface-dark">
         <h3 className="text-lg">Write a review</h3>
         <div className="mt-4">
           <label className="mb-1 block text-sm font-medium">Your rating</label>

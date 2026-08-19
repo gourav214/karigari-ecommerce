@@ -35,7 +35,7 @@ export default function StatsOverview() {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-md border border-border bg-surface p-5 dark:bg-surface-dark">
+        <div key={card.label} className="rounded-[2px] border border-border bg-surface p-5 dark:bg-surface-dark">
           <p className="text-xs uppercase tracking-wide text-ink-secondary">{card.label}</p>
           <p className="mt-1 font-num text-2xl font-semibold">{card.value}</p>
         </div>

@@ -28,14 +28,15 @@ export default function ContactPage() {
   return (
     <div className="container-page grid gap-10 py-12 md:grid-cols-2 md:py-20">
       <div>
-        <h1>Questions before you order?</h1>
+        <span className="eyebrow">Get in Touch</span>
+        <h1 className="mt-2">Questions before you order?</h1>
         <p className="mt-4 text-ink-secondary">
           Message us on WhatsApp for the fastest reply, or use the form and we&apos;ll email you back
           within one business day.
         </p>
         <p className="mt-6">✉️ hello@karigaribyradharani.in</p>
       </div>
-      <form onSubmit={handleSubmit} className="rounded-lg border border-border bg-surface p-8 dark:bg-surface-dark">
+      <form onSubmit={handleSubmit} className="rounded-[2px] border border-border bg-surface p-8 dark:bg-surface-dark">
         <div className="mb-4">
           <label className="mb-1 block text-sm font-medium" htmlFor="name">Name</label>
           <input id="name" name="name" required className="input" />
@@ -56,12 +57,12 @@ export default function ContactPage() {
           {status === "sending" ? "Sending…" : "Send Message"}
         </button>
         {status === "sent" && (
-          <p className="mt-4 rounded-md border border-success p-4 text-success" role="status">
+          <p className="mt-4 rounded-[2px] border border-success p-4 text-success" role="status">
             ✓ Thanks for reaching out — we&apos;ll reply within one business day.
           </p>
         )}
         {status === "error" && (
-          <p className="mt-4 rounded-md border border-error p-4 text-error" role="status">
+          <p className="mt-4 rounded-[2px] border border-error p-4 text-error" role="status">
             Something went wrong — please try WhatsApp instead.
           </p>
         )}

@@ -35,7 +35,7 @@ export default function InquiriesTab() {
   return (
     <ul className="space-y-4">
       {inquiries.map((inquiry) => (
-        <li key={inquiry.id} className="rounded-md border border-border bg-surface p-5 dark:bg-surface-dark">
+        <li key={inquiry.id} className="rounded-[2px] border border-border bg-surface p-5 dark:bg-surface-dark">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium">
               {inquiry.name} — <span className="text-ink-secondary">{inquiry.product_type ?? "General"}</span>

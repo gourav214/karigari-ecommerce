@@ -87,11 +87,9 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <ProductGallery images={product.images} productName={product.name} />
           <WishlistButton productId={product.id} className="absolute right-4 top-4 z-10" />
         </div>
-        <div>
-          <span className="text-xs uppercase tracking-wide text-ink-secondary">
-            {product.categories?.name}
-          </span>
-          <h1 className="mt-2">{product.name}</h1>
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <span className="eyebrow">{product.categories?.name}</span>
+          <h1 className="mt-2 font-heading text-4xl leading-[1.1] text-primary-dark">{product.name}</h1>
 
           {totalReviews > 0 && (
             <div className="mt-1 flex items-center gap-2 text-sm text-ink-secondary">

@@ -10,6 +10,8 @@ import { ToastProvider } from "@/lib/context/ToastContext";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import { SITE_URL, SITE_NAME } from "@/lib/constants/site";
 import { fontVariables } from "./fonts";
+import { createPublicSupabase } from "@/lib/supabase/public";
+import type { Category } from "@/types";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -56,7 +58,15 @@ export const viewport = {
   themeColor: "#004B49"
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const revalidate = 3600; // categories change rarely — cache the nav/footer query
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const supabase = createPublicSupabase();
+  const { data: categories } = await supabase
+    .from("categories")
+    .select("*")
+    .order("sort_order");
+
   return (
     <html lang="en" className={fontVariables}>
       <head>
@@ -79,9 +89,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <CartProvider>
             <WishlistProvider>
-              <Navbar />
+              <Navbar categories={(categories as Category[] | null) ?? []} />
               <main id="main">{children}</main>
-              <Footer />
+              <Footer categories={(categories as Category[] | null) ?? []} />
               <WhatsAppButton />
               <CartDrawer />
             </WishlistProvider>

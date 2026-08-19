@@ -1,176 +1,330 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Heart, ShoppingCart, Menu, X, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/context/CartContext";
 import { useWishlist } from "@/lib/context/WishlistContext";
 import { WHATSAPP_NUMBER } from "@/lib/constants/site";
+import type { Category } from "@/types";
 
 const NAV_LINKS = [
-  { href: "/products", label: "Products" },
-  { href: "/gift-finder", label: "Gift Finder" },
-  { href: "/about", label: "Our Story" },
+  { href: "/products", label: "Shop" },
   { href: "/custom-orders", label: "Custom Orders" },
-  { href: "/blog", label: "Blog" },
-  { href: "/faqs", label: "FAQs" },
-  { href: "/contact", label: "Contact" }
+  { href: "/lookbook", label: "Lookbook" },
+  { href: "/blog", label: "Journal" },
+  { href: "/about", label: "Our Story" }
 ];
 
-export default function Navbar() {
-  const [open, setOpen] = useState(false);
+export default function Navbar({ categories = [] }: { categories?: Category[] }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const { itemCount, openDrawer } = useCart();
   const { items: wishlistItems } = useWishlist();
 
-  return (
-    <header className="sticky top-0 z-[100] border-b border-border bg-primary-50/90 backdrop-blur dark:bg-bg-dark/90">
-      <div className="container-page flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
-        <Link href="/" className="shrink-0 font-heading text-xl font-bold text-primary-dark">
-          Karigari by Radha Rani 🌸
-        </Link>
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-        {searchOpen ? (
-          <form action="/products" className="flex min-w-0 flex-1 items-center gap-2 lg:max-w-md">
-            <label className="sr-only" htmlFor="nav-search">Search products</label>
-            <input
-              id="nav-search"
-              name="q"
-              autoFocus
-              placeholder="Search products…"
-              className="w-full rounded-sm border border-border bg-bg px-3 py-2 text-sm dark:bg-bg-dark"
-            />
-            <button
-              type="button"
-              onClick={() => setSearchOpen(false)}
-              aria-label="Close search"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border"
+  useEffect(() => {
+    document.body.style.overflow = menuOpen || searchOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen, searchOpen]);
+
+  return (
+    <>
+      <div className="bg-primary px-4 py-2 text-center text-[11px] uppercase tracking-[0.18em] text-white">
+        Handmade to order · Free shipping over ₹2,500
+      </div>
+
+      <header
+        className={`sticky top-0 z-[100] border-b transition-all duration-300 ${
+          scrolled
+            ? "border-border bg-bg/95 shadow-sm backdrop-blur dark:bg-bg-dark/95"
+            : "border-border/50 bg-bg/80 backdrop-blur dark:bg-bg-dark/80"
+        }`}
+        onMouseLeave={() => setMegaOpen(false)}
+      >
+        <div
+          className={`container-page flex items-center justify-between gap-4 transition-all duration-300 ${
+            scrolled ? "h-16" : "h-20"
+          }`}
+        >
+          <button
+            type="button"
+            aria-label="Open menu"
+            className="-ml-2 flex size-11 items-center justify-center text-primary-dark lg:hidden"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
+
+          <Link href="/" className="flex flex-col leading-none">
+            <span
+              className={`font-heading transition-all duration-300 ${
+                scrolled ? "text-xl" : "text-2xl"
+              } font-bold text-primary-dark`}
             >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </form>
-        ) : (
-          <nav className="hidden gap-8 lg:flex" aria-label="Primary">
+              Karigari
+            </span>
+            <span className="mt-0.5 hidden text-[9px] uppercase tracking-[0.3em] text-ink-secondary sm:block">
+              by Radha Rani
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
+            {categories.length > 0 && (
+              <button
+                type="button"
+                className="text-[13px] tracking-wide text-ink/80 transition-colors hover:text-primary-dark"
+                onMouseEnter={() => setMegaOpen(true)}
+                onClick={() => setMegaOpen((v) => !v)}
+                aria-expanded={megaOpen}
+              >
+                Collections
+              </button>
+            )}
             {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="text-sm hover:text-primary-dark">
+              <Link
+                key={link.href}
+                href={link.href}
+                onMouseEnter={() => setMegaOpen(false)}
+                className="text-[13px] tracking-wide text-ink/80 transition-colors hover:text-primary-dark"
+              >
                 {link.label}
               </Link>
             ))}
           </nav>
-        )}
 
-        <div className="flex shrink-0 items-center gap-3">
-          {!searchOpen && (
+          <div className="flex items-center gap-1">
             <button
+              type="button"
+              aria-label="Search"
+              className="flex size-11 items-center justify-center text-primary-dark transition-colors hover:text-secondary-dark"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search products"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-border"
             >
-              <Search size={20} className="text-ink-secondary" aria-hidden="true" />
+              <Search size={18} aria-hidden="true" />
             </button>
-          )}
-          <Link
-            href="/wishlist"
-            aria-label={`Wishlist, ${wishlistItems.length} item${wishlistItems.length === 1 ? "" : "s"}`}
-            className="relative hidden h-11 w-11 items-center justify-center rounded-full border border-border sm:flex"
-          >
-            <Heart size={20} className="text-ink-secondary" aria-hidden="true" />
-            {wishlistItems.length > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
-                {wishlistItems.length}
-              </span>
-            )}
-          </Link>
-          <button
-            onClick={openDrawer}
-            aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full border border-border"
-          >
-            <ShoppingCart size={20} className="text-ink-secondary" aria-hidden="true" />
-            {itemCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
-                {itemCount}
-              </span>
-            )}
-          </button>
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary hidden sm:inline-flex bg-[#25D366] text-ink hover:bg-[#20BD5A]"
-          >
-            WhatsApp Us
-          </a>
-          <button
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border lg:hidden"
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen(true)}
-          >
-            <Menu size={20} aria-hidden="true" />
-          </button>
+            <Link
+              href="/wishlist"
+              aria-label={`Wishlist, ${wishlistItems.length} item${wishlistItems.length === 1 ? "" : "s"}`}
+              className="relative flex size-11 items-center justify-center text-primary-dark transition-colors hover:text-secondary-dark"
+            >
+              <Heart size={18} aria-hidden="true" />
+              {wishlistItems.length > 0 && <Counter value={wishlistItems.length} />}
+            </Link>
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
+              className="relative flex size-11 items-center justify-center text-primary-dark transition-colors hover:text-secondary-dark"
+            >
+              <ShoppingBag size={18} aria-hidden="true" />
+              {itemCount > 0 && <Counter value={itemCount} />}
+            </button>
+          </div>
         </div>
+
+        {megaOpen && categories.length > 0 && (
+          <div className="hidden border-t border-border bg-bg dark:bg-bg-dark lg:block">
+            <div className="container-page grid grid-cols-3 gap-8 py-8">
+              {categories.map((category) => (
+                <Link
+                  key={category.slug}
+                  href={`/categories/${category.slug}`}
+                  onClick={() => setMegaOpen(false)}
+                  className="group flex flex-col"
+                >
+                  <span className="font-heading text-lg font-semibold text-primary-dark group-hover:text-secondary-dark">
+                    {category.emoji ? `${category.emoji} ` : ""}
+                    {category.name}
+                  </span>
+                  {category.description && (
+                    <span className="mt-1 text-xs text-ink-secondary">{category.description}</span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {menuOpen && (
+        <MobileMenu
+          categories={categories}
+          wishlistCount={wishlistItems.length}
+          onClose={() => setMenuOpen(false)}
+        />
+      )}
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+    </>
+  );
+}
+
+function Counter({ value }: { value: number }) {
+  return (
+    <span className="num absolute top-1.5 right-1 flex size-4 items-center justify-center rounded-full bg-secondary text-[9px] font-semibold text-primary-dark">
+      {value}
+    </span>
+  );
+}
+
+function MobileMenu({
+  categories,
+  wishlistCount,
+  onClose
+}: {
+  categories: Category[];
+  wishlistCount: number;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[200] flex flex-col bg-bg dark:bg-bg-dark lg:hidden">
+      <div className="flex h-20 items-center justify-between border-b border-border px-5">
+        <span className="font-heading text-2xl font-bold text-primary-dark">Karigari</span>
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="flex size-11 items-center justify-center text-primary-dark"
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
-
-      <div
-        id="mobile-nav"
-        className={`fixed inset-0 z-[200] flex flex-col bg-primary-50 p-6 transition-transform duration-200 dark:bg-bg-dark ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex justify-end">
-          <button
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border"
-            aria-label="Close menu"
-            onClick={() => setOpen(false)}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Search, always visible at the top of the mobile drawer — the "search first" rule
-            from the UX review, since mobile has no room for a persistent header search bar */}
-        <form action="/products" className="mt-6 flex gap-2">
-          <label className="sr-only" htmlFor="mobile-search">Search products</label>
-          <input
-            id="mobile-search"
-            name="q"
-            placeholder="Search products…"
-            className="w-full rounded-sm border border-border bg-bg px-3 py-2.5 dark:bg-bg-dark"
-          />
-          <button type="submit" aria-label="Search" className="btn btn-outline shrink-0 px-4">
-            <Search size={18} aria-hidden="true" />
-          </button>
-        </form>
-
-        <ul className="mt-6 flex flex-col gap-1">
+      <nav className="flex-1 overflow-y-auto px-5 py-6" aria-label="Mobile">
+        {categories.length > 0 && (
+          <>
+            <p className="eyebrow">Collections</p>
+            <ul className="mt-4 space-y-1">
+              {categories.map((category) => (
+                <li key={category.slug}>
+                  <Link
+                    href={`/categories/${category.slug}`}
+                    onClick={onClose}
+                    className="flex min-h-12 items-center justify-between border-b border-border/60 font-heading text-xl font-semibold text-primary-dark"
+                  >
+                    {category.name}
+                    <span className="text-xs tracking-wide text-ink-secondary">
+                      {category.emoji}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="eyebrow mt-10">Explore</p>
+        <ul className="mt-4 space-y-1">
           {NAV_LINKS.map((link) => (
-            <li key={link.href} className="border-b border-border">
+            <li key={link.href}>
               <Link
                 href={link.href}
-                onClick={() => setOpen(false)}
-                className="block py-4 font-heading text-2xl"
+                onClick={onClose}
+                className="flex min-h-12 items-center border-b border-border/60 text-sm tracking-wide text-ink"
               >
                 {link.label}
               </Link>
             </li>
           ))}
-          <li className="border-b border-border">
-            <Link href="/wishlist" onClick={() => setOpen(false)} className="block py-4 font-heading text-2xl">
-              Wishlist ({wishlistItems.length})
+          <li>
+            <Link
+              href="/faqs"
+              onClick={onClose}
+              className="flex min-h-12 items-center border-b border-border/60 text-sm tracking-wide text-ink"
+            >
+              FAQs
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/contact"
+              onClick={onClose}
+              className="flex min-h-12 items-center border-b border-border/60 text-sm tracking-wide text-ink"
+            >
+              Contact
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/wishlist"
+              onClick={onClose}
+              className="flex min-h-12 items-center border-b border-border/60 text-sm tracking-wide text-ink"
+            >
+              Wishlist ({wishlistCount})
             </Link>
           </li>
         </ul>
+      </nav>
+      <div className="border-t border-border p-5">
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-primary mt-8 bg-[#25D366] text-ink hover:bg-[#20BD5A]"
+          className="btn w-full bg-[#25D366] text-white hover:bg-[#20BD5A]"
         >
           WhatsApp Us
         </a>
       </div>
-    </header>
+    </div>
+  );
+}
+
+function SearchOverlay({ onClose }: { onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  function submit() {
+    const q = query.trim();
+    onClose();
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
+  }
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-bg/98 backdrop-blur dark:bg-bg-dark/98">
+      <div className="container-page max-w-[760px] pt-24">
+        <div className="flex items-center gap-3 border-b border-primary/30 pb-4">
+          <Search size={20} className="text-primary-dark" aria-hidden="true" />
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submit();
+            }}
+            placeholder="Search toys, poshaks, thalis…"
+            aria-label="Search products"
+            className="flex-1 bg-transparent font-heading text-2xl text-ink outline-none placeholder:text-ink-secondary/70"
+          />
+          <button
+            type="button"
+            aria-label="Close search"
+            onClick={onClose}
+            className="flex size-11 items-center justify-center text-primary-dark"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <button type="button" onClick={submit} className="btn btn-primary mt-6">
+          Search
+        </button>
+      </div>
+    </div>
   );
 }

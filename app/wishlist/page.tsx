@@ -39,7 +39,8 @@ export default function WishlistPage() {
 
   return (
     <div className="container-page py-12 md:py-20">
-      <h1>Your Wishlist</h1>
+      <span className="eyebrow">Saved for later</span>
+      <h1 className="mt-2">Your Wishlist</h1>
       <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => {
           const product = item.products;
@@ -49,7 +50,7 @@ export default function WishlistPage() {
           return (
             <article
               key={item.id}
-              className="flex flex-col overflow-hidden rounded-md border border-border bg-surface shadow-sm dark:bg-surface-dark"
+              className="card-craft flex flex-col overflow-hidden rounded-[2px]"
             >
               <div className="relative aspect-square bg-gradient-to-br from-surface-hover to-primary-50">
                 <Link href={`/products/${product.slug}`}>

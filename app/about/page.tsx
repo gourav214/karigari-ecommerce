@@ -41,12 +41,14 @@ export default function AboutPage() {
       <Breadcrumbs items={breadcrumbItems} />
 
       <div className="mx-auto max-w-3xl text-center">
-        <span className="text-xs uppercase tracking-wide text-primary-dark">Our Story</span>
-        <h1 className="mt-2">Every stitch carries a name, a prayer, or a memory</h1>
+        <span className="eyebrow justify-center">Our Story</span>
+        <h1 className="mt-4 font-heading text-4xl leading-[1.1] text-primary-dark sm:text-5xl">
+          Every stitch carries a name, a prayer, or a memory
+        </h1>
       </div>
 
       <div className="mx-auto mt-12 grid max-w-5xl gap-10 md:grid-cols-2 md:items-center">
-        <div className="flex aspect-square items-center justify-center rounded-lg bg-gradient-to-br from-surface to-primary-50 p-10">
+        <div className="flex aspect-square items-center justify-center rounded-[2px] bg-gradient-to-br from-surface to-primary-50 p-10">
           <PeacockMotif className="h-full w-full max-w-xs" />
         </div>
         <div>
@@ -70,11 +72,12 @@ export default function AboutPage() {
       </div>
 
       <div className="mx-auto mt-20 max-w-4xl">
-        <h2 className="text-center text-2xl">From idea to doorstep</h2>
+        <p className="eyebrow text-center">The Process</p>
+        <h2 className="mt-2 text-center font-heading text-3xl text-primary-dark">From idea to doorstep</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           {PROCESS_STEPS.map((step, i) => (
-            <div key={step.title} className="rounded-md border border-border bg-surface p-6 dark:bg-surface-dark">
-              <span className="font-num text-sm font-semibold text-secondary-dark">
+            <div key={step.title} className="card-craft rounded-[2px] p-6">
+              <span className="num text-sm font-semibold text-secondary-dark">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-2 text-lg">{step.title}</h3>
@@ -84,8 +87,8 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="mx-auto mt-20 max-w-3xl rounded-lg border border-border bg-primary-50 p-8 text-center dark:bg-surface-dark">
-        <h2 className="text-xl">Have a question before you order?</h2>
+      <div className="mx-auto mt-20 max-w-3xl rounded-[2px] border border-border bg-primary-50 p-8 text-center dark:bg-surface-dark">
+        <h2 className="font-heading text-xl font-semibold text-primary-dark">Have a question before you order?</h2>
         <p className="mt-2 text-ink-secondary">
           We&apos;re one message away — ask about materials, sizing, or timelines directly.
         </p>

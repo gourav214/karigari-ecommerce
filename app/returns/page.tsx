@@ -18,10 +18,11 @@ export default function ReturnsPage() {
     <div className="container-page py-12 md:py-20">
       <Breadcrumbs items={breadcrumbItems} />
       <div className="mx-auto max-w-2xl">
-        <h1>Returns Policy</h1>
+        <span className="eyebrow">Returns & Exchanges</span>
+        <h1 className="mt-2">Returns Policy</h1>
         <div className="mt-8 space-y-6 text-ink-secondary">
           <div>
-            <h2 className="text-lg text-ink">Made-to-order &amp; custom items</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Made-to-order &amp; custom items</h2>
             <p className="mt-2">
               Because these pieces are hand-stitched specifically for you after you order —
               poshaks, custom thali sets, personalized designs — they cannot be returned or
@@ -30,7 +31,7 @@ export default function ReturnsPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Ready-to-ship items</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Ready-to-ship items</h2>
             <p className="mt-2">
               Ready-to-ship items can be returned within 7 days of delivery if unused, unwashed,
               and in their original condition. Message us on WhatsApp with your order number to
@@ -38,7 +39,7 @@ export default function ReturnsPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Damaged or incorrect items</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Damaged or incorrect items</h2>
             <p className="mt-2">
               If your order arrives damaged or isn&apos;t what you ordered, message us on
               WhatsApp with photos within 48 hours of delivery and we&apos;ll sort out a
@@ -46,7 +47,7 @@ export default function ReturnsPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Refunds</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Refunds</h2>
             <p className="mt-2">
               Approved refunds are processed to your original payment method or via UPI, confirmed
               with you directly on WhatsApp.

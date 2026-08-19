@@ -6,6 +6,7 @@ import type { Category, Product } from "@/types";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getRatingSummaries, attachRatings } from "@/lib/api/reviews";
 import NewsletterForm from "@/components/NewsletterForm";
+import Reveal from "@/components/Reveal";
 import { Sparkles, Truck, Heart } from "lucide-react";
 
 export const metadata = buildMetadata({
@@ -37,10 +38,8 @@ export default async function HomePage() {
     <>
       <section className="border-b border-border px-6 py-16 md:py-24">
         <div className="container-page grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <span className="mb-2 block font-accent uppercase tracking-wide text-primary-dark">
-              Handmade in India, since the first stitch
-            </span>
+          <Reveal>
+            <span className="eyebrow mb-2">Handmade in India, since the first stitch</span>
             <h1 className="text-4xl leading-tight md:text-6xl">
               Handmade with Love,
               <br />
@@ -65,25 +64,26 @@ export default async function HomePage() {
                 <Truck size={16} className="text-primary-dark" aria-hidden="true" /> Pan-India Shipping
               </span>
             </div>
-          </div>
-          <div className="flex aspect-[4/5] items-center justify-center rounded-xl bg-gradient-to-br from-surface to-primary-50 p-12 shadow-xl">
+          </Reveal>
+          <Reveal delay={150} className="flex aspect-[4/5] items-center justify-center rounded-[2px] border border-border bg-gradient-to-br from-surface to-primary-50 p-12 shadow-none">
             <PeacockMotif className="h-full w-full max-w-sm" />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="container-page py-16 md:py-24">
         <h2 className="text-center">Shop by category</h2>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {(categories as Category[] | null)?.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/categories/${cat.slug}`}
-              className="rounded-md border border-border bg-surface p-6 text-center transition hover:-translate-y-1 hover:shadow-md dark:bg-surface-dark"
-            >
-              <span className="mb-2 block text-3xl" aria-hidden="true">{cat.emoji}</span>
-              <h3 className="text-lg">{cat.name}</h3>
-            </Link>
+          {(categories as Category[] | null)?.map((cat, i) => (
+            <Reveal key={cat.id} delay={i * 60}>
+              <Link
+                href={`/categories/${cat.slug}`}
+                className="card-craft rounded-[2px] p-6 text-center"
+              >
+                <span className="mb-2 block text-3xl" aria-hidden="true">{cat.emoji}</span>
+                <h3 className="text-lg">{cat.name}</h3>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -104,27 +104,27 @@ export default async function HomePage() {
         <div className="container-page">
           <h2 className="text-center">Why Karigari by Radha Rani</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-3">
-            <div className="text-center">
+            <Reveal className="text-center">
               <Sparkles size={28} className="mx-auto text-primary-dark" aria-hidden="true" />
               <h3 className="mt-3 text-lg">100% Handmade</h3>
               <p className="mt-2 text-sm text-ink-secondary">
                 Every piece is cut, dyed, and stitched by hand in small batches — never machine-knit.
               </p>
-            </div>
-            <div className="text-center">
+            </Reveal>
+            <Reveal delay={100} className="text-center">
               <Heart size={28} className="mx-auto text-primary-dark" aria-hidden="true" />
               <h3 className="mt-3 text-lg">Made to Order</h3>
               <p className="mt-2 text-sm text-ink-secondary">
                 Custom colors, sizes, and names stitched in — a quote back within 48 hours.
               </p>
-            </div>
-            <div className="text-center">
+            </Reveal>
+            <Reveal delay={200} className="text-center">
               <Truck size={28} className="mx-auto text-primary-dark" aria-hidden="true" />
               <h3 className="mt-3 text-lg">Shipped Pan-India</h3>
               <p className="mt-2 text-sm text-ink-secondary">
                 From our workshop to your door, with delivery timelines confirmed on WhatsApp.
               </p>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

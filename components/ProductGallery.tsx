@@ -15,7 +15,7 @@ export default function ProductGallery({
 
   if (images.length === 0) {
     return (
-      <div className="relative aspect-square rounded-lg bg-gradient-to-br from-surface-hover to-primary-50">
+      <div className="relative aspect-square rounded-[2px] bg-gradient-to-br from-surface-hover to-primary-50">
         <ProductImagePlaceholder />
       </div>
     );
@@ -23,7 +23,7 @@ export default function ProductGallery({
 
   return (
     <div>
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-gradient-to-br from-surface-hover to-primary-50">
+      <div className="relative aspect-square overflow-hidden rounded-[2px] bg-gradient-to-br from-surface-hover to-primary-50">
         <Image
           src={images[activeIndex]!}
           alt={`${productName}${activeIndex > 0 ? ` — view ${activeIndex + 1}` : ""}`}
@@ -44,8 +44,8 @@ export default function ProductGallery({
               aria-selected={i === activeIndex}
               aria-label={`View photo ${i + 1} of ${images.length}`}
               onClick={() => setActiveIndex(i)}
-              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border-2 transition ${
-                i === activeIndex ? "border-primary" : "border-border opacity-70 hover:opacity-100"
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-[2px] border transition ${
+                i === activeIndex ? "border-primary" : "border-border opacity-70 hover:opacity-100 hover:border-secondary"
               }`}
             >
               <Image src={img} alt="" fill sizes="64px" className="object-cover" />

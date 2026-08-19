@@ -57,7 +57,8 @@ export default function FAQsPage() {
       <Breadcrumbs items={breadcrumbItems} />
 
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-center">Frequently Asked Questions</h1>
+        <span className="eyebrow justify-center">Need to Know</span>
+        <h1 className="mt-4 text-center">Frequently Asked Questions</h1>
         <div className="mt-10">
           {FAQS.map((faq) => (
             <details key={faq.question} className="border-b border-border py-5">

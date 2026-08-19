@@ -54,7 +54,7 @@ export default function OrdersTab() {
   if (orders.length === 0) return <EmptyState icon="📦" title="No orders yet" />;
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="overflow-x-auto rounded-[2px] border border-border">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="bg-surface text-left dark:bg-surface-dark">
           <tr>

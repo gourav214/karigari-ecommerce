@@ -52,7 +52,7 @@ export default function NewsletterTab() {
       {subscribers.length === 0 ? (
         <EmptyState icon="📧" title="No subscribers yet" />
       ) : (
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div className="overflow-x-auto rounded-[2px] border border-border">
           <table className="w-full text-sm">
             <thead className="bg-surface text-left dark:bg-surface-dark">
               <tr>

@@ -41,7 +41,7 @@ function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-transparent bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-border hover:shadow-xl dark:bg-surface-dark">
+    <article className="card-craft group flex flex-col overflow-hidden rounded-[2px]">
       <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-surface-hover to-primary-50">
         <Link
           href={`/products/${product.slug}`}
@@ -76,7 +76,7 @@ function ProductCard({ product }: { product: Product }) {
         </Link>
 
         {badge && (
-          <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm">
+          <span className="pointer-events-none absolute left-4 top-4 z-10 bg-bg/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-dark backdrop-blur">
             {badge}
           </span>
         )}
@@ -112,9 +112,7 @@ function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 p-6">
-        <span className="text-[11px] uppercase tracking-[0.08em] text-ink-secondary">
-          {product.categories?.name}
-        </span>
+        <span className="eyebrow !text-ink-secondary">{product.categories?.name}</span>
         <Link href={`/products/${product.slug}`}>
           <h3 className="font-heading text-xl font-semibold leading-snug">{product.name}</h3>
         </Link>

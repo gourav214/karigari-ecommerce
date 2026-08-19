@@ -1,6 +1,6 @@
 export default function ProductCardSkeleton() {
   return (
-    <div className="animate-pulse overflow-hidden rounded-md border border-border bg-surface dark:bg-surface-dark">
+    <div className="animate-pulse overflow-hidden rounded-[2px] border border-border bg-surface dark:bg-surface-dark">
       <div className="aspect-square bg-surface-hover" />
       <div className="space-y-3 p-5">
         <div className="h-3 w-1/3 rounded bg-surface-hover" />

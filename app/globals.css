@@ -24,17 +24,48 @@
   .container-page {
     @apply mx-auto max-w-container px-6;
   }
+
+  /* Editorial micro-label used above headings — "eyebrow" copy */
+  .eyebrow {
+    @apply block text-[11px] font-medium uppercase tracking-[0.22em] text-primary-dark dark:text-secondary-light;
+  }
+
+  /* Thin gold divider rule */
+  .rule-gold {
+    @apply h-px w-full;
+    background: linear-gradient(90deg, transparent, theme("colors.secondary.DEFAULT") 20%, theme("colors.secondary.DEFAULT") 80%, transparent);
+  }
+
+  .link-gold {
+    @apply border-b border-secondary/45 text-secondary-dark transition-colors hover:border-secondary dark:text-secondary-light;
+  }
+
+  .num {
+    @apply font-num tabular-nums;
+  }
+
+  /* Buttons — sharp 2px radius, uppercase tracking-wide labels, boutique feel */
   .btn {
-    @apply inline-flex min-h-[48px] min-w-[120px] items-center justify-center gap-2 rounded-sm px-6 font-medium transition hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark disabled:pointer-events-none disabled:opacity-60 disabled:hover:scale-100;
+    @apply inline-flex min-h-[48px] min-w-[120px] items-center justify-center gap-2 rounded-[2px] px-7 text-[13px] font-medium uppercase tracking-[0.1em] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark disabled:pointer-events-none disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md;
+    @apply bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-lg;
   }
   .btn-outline {
-    @apply border border-border bg-transparent text-ink hover:border-primary-dark hover:text-primary-dark dark:text-ink-light;
+    @apply border border-primary/35 bg-transparent text-primary hover:border-primary hover:bg-primary-50 dark:text-ink-light dark:hover:bg-white/5;
   }
+  .btn-gold {
+    @apply bg-secondary text-primary-dark shadow-sm hover:bg-secondary-dark hover:text-white;
+  }
+
+  /* Product / content cards — hover lift with a gold border accent */
+  .card-craft {
+    @apply border border-transparent bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-secondary/55 hover:shadow-lg dark:bg-surface-dark;
+  }
+
   .input {
-    @apply w-full rounded-sm border border-border bg-bg px-3 py-3 transition dark:bg-bg-dark;
+    @apply w-full min-h-[48px] rounded-[2px] border border-border bg-bg px-4 text-sm transition dark:bg-bg-dark;
+    @apply placeholder:text-ink-secondary/70;
     @apply focus:border-primary focus:outline focus:outline-2 focus:outline-primary/40;
     @apply disabled:cursor-not-allowed disabled:opacity-60;
   }

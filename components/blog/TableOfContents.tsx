@@ -4,7 +4,7 @@ export default function TableOfContents({ headings }: { headings: Heading[] }) {
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="Table of contents" className="rounded-md border border-border bg-surface p-5 dark:bg-surface-dark lg:sticky lg:top-24">
+    <nav aria-label="Table of contents" className="rounded-[2px] border border-border bg-surface p-5 dark:bg-surface-dark lg:sticky lg:top-24">
       <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-secondary">On this page</p>
       <ul className="space-y-2 text-sm">
         {headings.map((h) => (

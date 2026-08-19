@@ -63,7 +63,8 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema(breadcrumbItems)) }}
       />
       <Breadcrumbs items={breadcrumbItems} />
-      <h1 className="text-center">{category.name}</h1>
+      <span className="eyebrow justify-center">Collection</span>
+      <h1 className="mt-2 text-center">{category.name}</h1>
       {category.description && (
         <p className="mx-auto mt-3 max-w-[60ch] text-center text-ink-secondary">{category.description}</p>
       )}

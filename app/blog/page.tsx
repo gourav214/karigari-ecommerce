@@ -27,7 +27,8 @@ export default async function BlogListPage({
   return (
     <div className="container-page py-12 md:py-20">
       <div className="text-center">
-        <h1>Karigari Blog</h1>
+        <span className="eyebrow justify-center">The Journal</span>
+        <h1 className="mt-4">Karigari Blog</h1>
         <p className="mx-auto mt-3 max-w-[60ch] text-ink-secondary">
           Crochet, craft and devotion — notes from the workshop.
         </p>
@@ -40,7 +41,7 @@ export default async function BlogListPage({
           name="q"
           defaultValue={searchParams.q}
           placeholder="Search posts…"
-          className="w-full rounded-sm border border-border bg-bg px-3 py-2.5 dark:bg-bg-dark"
+          className="input"
         />
         <button type="submit" className="btn btn-outline">Search</button>
       </form>

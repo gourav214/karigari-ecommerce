@@ -49,7 +49,8 @@ export default async function GiftFinderPage({
   return (
     <div className="container-page py-12 md:py-20">
       <div className="text-center">
-        <h1>Gift Finder</h1>
+        <span className="eyebrow justify-center">Not Sure Where to Start?</span>
+        <h1 className="mt-4">Gift Finder</h1>
         <p className="mx-auto mt-3 max-w-[60ch] text-ink-secondary">
           Tell us who it&apos;s for and what the occasion is — we&apos;ll narrow it down.
         </p>

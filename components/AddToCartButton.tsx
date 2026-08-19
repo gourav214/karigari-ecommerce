@@ -31,7 +31,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-12 items-center rounded-sm border border-border">
+      <div className="flex h-12 items-center rounded-[2px] border border-border">
         <button
           type="button"
           className="h-full w-12"

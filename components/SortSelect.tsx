@@ -18,18 +18,18 @@ export default function SortSelect({
   const router = useRouter();
 
   return (
-    <div className="mt-6 flex justify-end">
-      <label className="sr-only" htmlFor="sort">Sort products</label>
+    <label className="flex items-center gap-2 text-xs text-ink-secondary">
+      <span className="hidden sm:inline">Sort</span>
       <select
         id="sort"
         defaultValue={currentSort}
-        className="rounded-sm border border-border bg-bg px-3 py-2 text-sm dark:bg-bg-dark"
+        className="min-h-11 rounded-[2px] border border-border bg-bg px-3 text-xs text-ink outline-none focus:border-primary dark:bg-bg-dark"
         onChange={(e) => router.push(`/products?${categoryQuery}sort=${e.target.value}`)}
       >
         {SORT_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>{opt.label}</option>
         ))}
       </select>
-    </div>
+    </label>
   );
 }

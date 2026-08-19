@@ -38,16 +38,17 @@ export default function CartPage() {
 
   return (
     <div className="container-page py-12 md:py-20">
-      <h1>Your Cart</h1>
+      <span className="eyebrow">Your Bag</span>
+      <h1 className="mt-2">Your Cart</h1>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
         <ul className="space-y-6">
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex gap-4 rounded-md border border-border bg-surface p-4 dark:bg-surface-dark"
+              className="card-craft flex gap-4 rounded-[2px] p-4"
             >
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-sm bg-surface-hover">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[2px] bg-surface-hover">
                 {item.products?.images[0] && (
                   <Image
                     src={item.products.images[0]}
@@ -62,7 +63,7 @@ export default function CartPage() {
                 <p className="font-heading text-lg">{item.products?.name}</p>
                 <p className="text-sm text-ink-secondary">{formatPrice(item.products?.price ?? null)}</p>
                 <div className="mt-auto flex items-center gap-4">
-                  <div className="flex h-11 items-center rounded-full border border-border">
+                  <div className="flex h-11 items-center rounded-[2px] border border-border">
                     <button
                       className="h-full w-11"
                       aria-label={`Decrease quantity of ${item.products?.name}`}
@@ -79,7 +80,7 @@ export default function CartPage() {
                       <Plus size={16} aria-hidden="true" />
                     </button>
                   </div>
-                  <button className="text-sm text-error underline" onClick={() => removeItem(item.id)}>
+                  <button className="link-gold text-sm !border-error !text-error" onClick={() => removeItem(item.id)}>
                     Remove
                   </button>
                 </div>
@@ -91,8 +92,8 @@ export default function CartPage() {
           ))}
         </ul>
 
-        <aside className="h-fit rounded-md border border-border bg-surface p-6 dark:bg-surface-dark">
-          <h2 className="text-lg">Order Summary</h2>
+        <aside className="h-fit rounded-[2px] border border-border bg-surface p-6 dark:bg-surface-dark">
+          <h2 className="font-heading text-lg font-semibold text-primary-dark">Order Summary</h2>
           <div className="mt-4 flex justify-between text-sm text-ink-secondary">
             <span>Subtotal</span>
             <span>{formatPrice(subtotal)}</span>

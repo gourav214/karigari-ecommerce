@@ -20,7 +20,7 @@ export default async function OrderConfirmationPage({ params }: { params: { id: 
         Order <strong>#{order.id.slice(0, 8).toUpperCase()}</strong> has been received.
       </p>
 
-      <div className="mx-auto mt-8 max-w-md rounded-md border border-border bg-surface p-6 text-left dark:bg-surface-dark">
+      <div className="mx-auto mt-8 max-w-md rounded-[2px] border border-border bg-surface p-6 text-left dark:bg-surface-dark">
         <ul className="space-y-2 text-sm">
           {order.items.map((item, i) => (
             <li key={i} className="flex justify-between">

@@ -64,7 +64,7 @@ function makeHeadingComponents() {
       <ul className="mt-4 list-disc space-y-2 pl-6 text-ink-secondary" {...props} />
     ),
     a: (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-      <a className="text-primary-dark underline" {...props} />
+      <a className="link-gold" {...props} />
     )
   };
 }
@@ -99,7 +99,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
       <Breadcrumbs items={breadcrumbItems} />
 
       <div className="mx-auto max-w-3xl text-center">
-        {post.category && <span className="text-xs uppercase tracking-wide text-primary-dark">{post.category}</span>}
+        {post.category && <span className="eyebrow justify-center">{post.category}</span>}
         <h1 className="mt-2">{post.title}</h1>
         <div className="mt-3 flex items-center justify-center gap-2 text-sm text-ink-secondary">
           {post.author_name && <span>{post.author_name}</span>}

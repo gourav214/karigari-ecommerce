@@ -25,7 +25,8 @@ export default async function LookbookPage() {
   return (
     <div className="container-page py-12 md:py-20">
       <div className="text-center">
-        <h1>Lookbook</h1>
+        <span className="eyebrow justify-center">In the Wild</span>
+        <h1 className="mt-4">Lookbook</h1>
         <p className="mx-auto mt-3 max-w-[60ch] text-ink-secondary">
           A closer look at the pieces — tap anything you love to see the product.
         </p>
@@ -34,7 +35,7 @@ export default async function LookbookPage() {
       {withImages.length === 0 ? (
         <p className="mt-16 text-center text-ink-secondary">
           Photos are on their way — check back soon, or browse the{" "}
-          <Link href="/products" className="underline">
+          <Link href="/products" className="link-gold">
             full catalog
           </Link>{" "}
           in the meantime.
@@ -45,7 +46,7 @@ export default async function LookbookPage() {
             <Link
               key={product.id}
               href={`/products/${product.slug}`}
-              className="group relative mb-4 block break-inside-avoid overflow-hidden rounded-md border border-border bg-gradient-to-br from-surface-hover to-primary-50"
+              className="group relative mb-4 block break-inside-avoid overflow-hidden rounded-[2px] border border-border bg-gradient-to-br from-surface-hover to-primary-50"
             >
               <Image
                 src={product.images[0]!}

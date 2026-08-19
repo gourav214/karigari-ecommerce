@@ -1,7 +1,7 @@
 export default function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number }) {
   return (
     <div
-      className="animate-pulse overflow-hidden rounded-md border border-border"
+      className="animate-pulse overflow-hidden rounded-[2px] border border-border"
       role="status"
       aria-label="Loading"
     >

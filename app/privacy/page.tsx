@@ -18,11 +18,12 @@ export default function PrivacyPage() {
     <div className="container-page py-12 md:py-20">
       <Breadcrumbs items={breadcrumbItems} />
       <div className="mx-auto max-w-2xl">
-        <h1>Privacy Policy</h1>
+        <span className="eyebrow">Privacy</span>
+        <h1 className="mt-2">Privacy Policy</h1>
         <div className="mt-8 space-y-6 text-ink-secondary">
           <p>Last updated: 2026</p>
           <div>
-            <h2 className="text-lg text-ink">What we collect</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">What we collect</h2>
             <p className="mt-2">
               When you place an order, submit a custom-order request, contact us, or subscribe to
               our newsletter, we collect the information you provide — typically your name, email,
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">How we use it</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">How we use it</h2>
             <p className="mt-2">
               We use your information to process and confirm orders (primarily over WhatsApp), to
               respond to inquiries, and — only if you&apos;ve subscribed — to send updates about
@@ -40,7 +41,7 @@ export default function PrivacyPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Where it&apos;s stored</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Where it&apos;s stored</h2>
             <p className="mt-2">
               Order, contact, and subscriber data is stored with our database provider, Supabase.
               We take reasonable technical measures to protect it, but no online system is
@@ -48,21 +49,21 @@ export default function PrivacyPage() {
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">WhatsApp</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">WhatsApp</h2>
             <p className="mt-2">
               Order confirmations and customer support happen over WhatsApp, which is operated by
               Meta and subject to WhatsApp&apos;s own privacy policy for message handling.
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Your choices</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Your choices</h2>
             <p className="mt-2">
               You can unsubscribe from marketing emails at any time, and can request that we
               delete your contact information by messaging us on WhatsApp or emailing us directly.
             </p>
           </div>
           <div>
-            <h2 className="text-lg text-ink">Questions</h2>
+            <h2 className="font-heading text-lg font-semibold text-primary-dark">Questions</h2>
             <p className="mt-2">
               Reach out via our <a href="/contact" className="text-primary-dark underline">Contact page</a> with
               any privacy questions.

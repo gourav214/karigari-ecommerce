@@ -10,7 +10,7 @@ export default function AuthorBio({
   if (!name) return null;
 
   return (
-    <div className="flex items-center gap-4 rounded-md border border-border bg-surface p-5 dark:bg-surface-dark">
+    <div className="flex items-center gap-4 rounded-[2px] border border-border bg-surface p-5 dark:bg-surface-dark">
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-primary-light">
         {avatar && <Image src={avatar} alt={name} fill sizes="56px" className="object-cover" />}
       </div>

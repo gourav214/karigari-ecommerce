@@ -70,7 +70,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="container-page py-12 md:py-20">
-      <h1>Checkout</h1>
+      <span className="eyebrow">One Last Step</span>
+      <h1 className="mt-2">Checkout</h1>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -94,9 +95,9 @@ export default function CheckoutPage() {
           </div>
           <input name="line2" placeholder="Landmark (optional)" className="input" />
           <div className="grid gap-5 sm:grid-cols-3">
-            <input name="city" required placeholder="City" className="rounded-sm border border-border bg-bg px-3 py-3 dark:bg-bg-dark" />
-            <input name="state" required placeholder="State" className="rounded-sm border border-border bg-bg px-3 py-3 dark:bg-bg-dark" />
-            <input name="pincode" required placeholder="Pincode" className="rounded-sm border border-border bg-bg px-3 py-3 dark:bg-bg-dark" />
+            <input name="city" required placeholder="City" className="input" />
+            <input name="state" required placeholder="State" className="input" />
+            <input name="pincode" required placeholder="Pincode" className="input" />
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
@@ -117,23 +118,23 @@ export default function CheckoutPage() {
           </button>
 
           {status === "error" && (
-            <p className="rounded-md border border-error p-4 text-sm text-error" role="status">
+            <p className="rounded-[2px] border border-error p-4 text-sm text-error" role="status">
               Something went wrong placing your order — please try again or message us directly on WhatsApp.
             </p>
           )}
 
           {fallbackUrl && (
-            <p className="rounded-md border border-success p-4 text-sm text-success" role="status">
+            <p className="rounded-[2px] border border-success p-4 text-sm text-success" role="status">
               Order placed — if WhatsApp didn&apos;t open automatically,{" "}
-              <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="underline">
+              <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="link-gold">
                 tap here to send it
               </a>.
             </p>
           )}
         </form>
 
-        <aside className="h-fit rounded-md border border-border bg-surface p-6 dark:bg-surface-dark">
-          <h2 className="text-lg">Order Summary</h2>
+        <aside className="h-fit rounded-[2px] border border-border bg-surface p-6 dark:bg-surface-dark">
+          <h2 className="font-heading text-lg font-semibold text-primary-dark">Order Summary</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {items.map((item) => (
               <li key={item.id} className="flex justify-between text-ink-secondary">

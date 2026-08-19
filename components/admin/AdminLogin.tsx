@@ -19,7 +19,7 @@ export default function AdminLogin() {
     <div className="container-page flex min-h-[60vh] items-center justify-center py-20">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-md border border-border bg-surface p-8 dark:bg-surface-dark"
+        className="w-full max-w-sm rounded-[2px] border border-border bg-surface p-8 dark:bg-surface-dark"
       >
         <h1 className="text-2xl">Admin Login</h1>
         <p className="mt-1 text-sm text-ink-secondary">Karigari by Radha Rani dashboard</p>

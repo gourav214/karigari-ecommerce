@@ -29,11 +29,11 @@ export default function CartDrawer() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-border p-5">
-          <h2 className="text-xl">Your Cart</h2>
+          <h2 className="font-heading text-xl font-semibold text-primary-dark">Your Cart</h2>
           <button
             onClick={closeDrawer}
             aria-label="Close cart"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border"
+            className="flex h-11 w-11 items-center justify-center text-primary-dark transition-colors hover:text-secondary-dark"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -52,7 +52,7 @@ export default function CartDrawer() {
             <ul className="space-y-5">
               {items.map((item) => (
                 <li key={item.id} className="flex gap-3">
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-surface-hover">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[2px] bg-surface-hover">
                     {item.products?.images[0] && (
                       <Image
                         src={item.products.images[0]}
@@ -69,7 +69,7 @@ export default function CartDrawer() {
                       {formatPrice(item.products?.price ?? null)}
                     </p>
                     <div className="mt-2 flex items-center gap-3">
-                      <div className="flex items-center rounded-full border border-border">
+                      <div className="flex items-center rounded-[2px] border border-border">
                         <button
                           className="flex h-11 w-11 items-center justify-center"
                           aria-label={`Decrease quantity of ${item.products?.name}`}
@@ -87,7 +87,7 @@ export default function CartDrawer() {
                         </button>
                       </div>
                       <button
-                        className="text-xs text-error underline"
+                        className="link-gold text-xs !border-error !text-error"
                         onClick={() => removeItem(item.id)}
                       >
                         Remove

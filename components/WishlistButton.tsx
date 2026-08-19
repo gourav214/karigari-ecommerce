@@ -23,7 +23,7 @@ export default function WishlistButton({
       }}
       aria-pressed={saved}
       aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-      className={`flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg/90 transition-transform active:scale-90 dark:bg-bg-dark/90 ${className ?? ""}`}
+      className={`flex h-11 w-11 items-center justify-center border border-border bg-bg/90 transition-transform active:scale-90 dark:bg-bg-dark/90 ${className ?? ""}`}
     >
       <Heart
         size={20}

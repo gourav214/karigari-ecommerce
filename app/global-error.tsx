@@ -29,13 +29,13 @@ export default function GlobalError({
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <button
               onClick={reset}
-              className="inline-flex min-h-[48px] min-w-[120px] items-center justify-center rounded-lg bg-[#004B49] px-6 font-medium text-white"
+              className="inline-flex min-h-[48px] min-w-[120px] items-center justify-center rounded-[2px] bg-[#004B49] px-6 font-medium text-white"
             >
               Try Again
             </button>
             <Link
               href="/"
-              className="inline-flex min-h-[48px] min-w-[120px] items-center justify-center rounded-lg border border-gray-300 px-6 font-medium"
+              className="inline-flex min-h-[48px] min-w-[120px] items-center justify-center rounded-[2px] border border-gray-300 px-6 font-medium"
             >
               Back to Home
             </Link>
