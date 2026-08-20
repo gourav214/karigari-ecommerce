@@ -5,10 +5,11 @@ import { AdminAuthProvider, useAdminAuth } from "@/lib/context/AdminAuthContext"
 import AdminLogin from "@/components/admin/AdminLogin";
 import StatsOverview from "@/components/admin/StatsOverview";
 import OrdersTab from "@/components/admin/OrdersTab";
+import ProductsTab from "@/components/admin/ProductsTab";
 import InquiriesTab from "@/components/admin/InquiriesTab";
 import NewsletterTab from "@/components/admin/NewsletterTab";
 
-const TABS = ["Overview", "Orders", "Inquiries", "Newsletter"] as const;
+const TABS = ["Overview", "Products", "Orders", "Inquiries", "Newsletter"] as const;
 type Tab = (typeof TABS)[number];
 
 function Dashboard() {
@@ -43,9 +44,11 @@ function Dashboard() {
       <div className="mt-6">
         {tab === "Overview" && (
           <p className="text-ink-secondary">
-            Use the tabs above to review orders, custom-order inquiries, and newsletter subscribers.
+            Use the tabs above to manage product photos and stock, and to review orders, custom-order
+            inquiries, and newsletter subscribers.
           </p>
         )}
+        {tab === "Products" && <ProductsTab />}
         {tab === "Orders" && <OrdersTab />}
         {tab === "Inquiries" && <InquiriesTab />}
         {tab === "Newsletter" && <NewsletterTab />}

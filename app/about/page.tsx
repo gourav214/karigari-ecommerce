@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { buildMetadata } from "@/lib/seo/metadata";
-import PeacockMotif from "@/components/PeacockMotif";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = buildMetadata({
@@ -48,8 +48,14 @@ export default function AboutPage() {
       </div>
 
       <div className="mx-auto mt-12 grid max-w-5xl gap-10 md:grid-cols-2 md:items-center">
-        <div className="flex aspect-square items-center justify-center rounded-[2px] bg-gradient-to-br from-surface to-primary-50 p-10">
-          <PeacockMotif className="h-full w-full max-w-xs" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image
+            src="/images/seed/studio-wide.jpg"
+            alt="Craft studio table with teal, ivory and gold wool skeins in golden light"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
+          />
         </div>
         <div>
           <p className="text-ink-secondary">

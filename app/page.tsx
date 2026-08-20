@@ -1,12 +1,13 @@
 import Link from "next/link";
+import Image from "next/image";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import ProductGrid from "@/components/ProductGrid";
-import PeacockMotif from "@/components/PeacockMotif";
 import type { Category, Product } from "@/types";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getRatingSummaries, attachRatings } from "@/lib/api/reviews";
 import NewsletterForm from "@/components/NewsletterForm";
 import Reveal from "@/components/Reveal";
+import { StitchDivider, StitchRule, StitchUnderline } from "@/components/craft/Stitch";
 import { Sparkles, Truck, Heart } from "lucide-react";
 
 export const metadata = buildMetadata({
@@ -21,14 +22,21 @@ export const revalidate = 3600; // ISR: re-fetch from Supabase at most once an h
 export default async function HomePage() {
   const supabase = createPublicSupabase();
 
-  const [{ data: categories }, { data: featured }] = await Promise.all([
+  const [{ data: categories }, { data: featured }, { data: stockProducts }] = await Promise.all([
     supabase.from("categories").select("*").order("sort_order"),
     supabase
       .from("products")
       .select("*, categories(*)")
       .eq("is_featured", true)
-      .limit(8)
+      .limit(8),
+    supabase.from("products").select("category_id").eq("in_stock", true)
   ]);
+
+  const countByCategory = new Map<string, number>();
+  for (const p of (stockProducts as { category_id: string | null }[] | null) ?? []) {
+    if (!p.category_id) continue;
+    countByCategory.set(p.category_id, (countByCategory.get(p.category_id) ?? 0) + 1);
+  }
 
   const featuredProducts = (featured as Product[] | null) ?? [];
   const ratings = await getRatingSummaries(featuredProducts.map((p) => p.id));
@@ -45,6 +53,9 @@ export default async function HomePage() {
               <br />
               Crafted with Devotion.
             </h1>
+            <div className="mt-6 w-40">
+              <StitchRule />
+            </div>
             <p className="mt-5 max-w-[46ch] text-lg text-ink-secondary">
               Woolen toys soft enough for a newborn&apos;s grip, silk poshaks fit for Laddu Gopal, and
               pooja thalis that carry a family&apos;s tradition forward.
@@ -65,25 +76,56 @@ export default async function HomePage() {
               </span>
             </div>
           </Reveal>
-          <Reveal delay={150} className="flex aspect-[4/5] items-center justify-center rounded-[2px] border border-border bg-gradient-to-br from-surface to-primary-50 p-12 shadow-none">
-            <PeacockMotif className="h-full w-full max-w-sm" />
+          <Reveal delay={150} className="relative">
+            <div className="absolute -left-4 -top-4 hidden h-full w-full border border-secondary/40 lg:block" />
+            <div className="relative aspect-[4/5] w-full overflow-hidden">
+              <Image
+                src="/images/seed/hero-artisan.jpg"
+                alt="Artisan hand-crocheting a cream woolen toy in a warm studio"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority
+                className="object-cover"
+              />
+            </div>
+            <div className="relative -mt-px border border-t-0 border-border bg-surface px-6 py-5 dark:bg-surface-dark">
+              <p className="font-heading text-lg text-primary-dark">Seema, master karigar</p>
+              <p className="mt-1 text-xs uppercase tracking-[0.1em] text-ink-secondary">
+                Nineteen years at the hook
+              </p>
+            </div>
           </Reveal>
         </div>
       </section>
 
+      <StitchDivider className="pt-10 md:pt-14" label="Our Collections" />
+
       <section className="container-page py-16 md:py-24">
         <h2 className="text-center">Shop by category</h2>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {(categories as Category[] | null)?.map((cat, i) => (
-            <Reveal key={cat.id} delay={i * 60}>
-              <Link
-                href={`/categories/${cat.slug}`}
-                className="card-craft rounded-[2px] p-6 text-center"
-              >
-                <span className="mb-2 block text-3xl" aria-hidden="true">{cat.emoji}</span>
-                <h3 className="text-lg">{cat.name}</h3>
-              </Link>
-            </Reveal>
+        <div className="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {(categories as Category[] | null)?.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/categories/${cat.slug}`}
+              className="group bg-bg px-8 py-10 transition-colors hover:bg-surface dark:bg-bg-dark"
+            >
+              <span className="mb-3 block text-2xl" aria-hidden="true">{cat.emoji}</span>
+              {countByCategory.get(cat.id) ? (
+                <p className="num text-[11px] tracking-[0.18em] text-secondary-dark">
+                  {countByCategory.get(cat.id)} piece{countByCategory.get(cat.id) === 1 ? "" : "s"}
+                </p>
+              ) : null}
+              <h3 className="mt-2 font-heading text-xl font-semibold text-primary-dark">{cat.name}</h3>
+              {cat.description && (
+                <p className="mt-1 text-sm text-ink-secondary">{cat.description}</p>
+              )}
+              <span className="mt-5 inline-block text-[11px] uppercase tracking-[0.2em] text-ink-secondary transition-colors group-hover:text-primary-dark">
+                Shop —
+              </span>
+              <span className="block max-w-[6rem]">
+                <StitchUnderline />
+              </span>
+            </Link>
           ))}
         </div>
       </section>
@@ -99,6 +141,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <StitchDivider className="pt-10 md:pt-14" label="Stitch by Stitch" />
 
       <section className="py-16 md:py-24">
         <div className="container-page">

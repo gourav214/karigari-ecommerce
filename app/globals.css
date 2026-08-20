@@ -7,6 +7,9 @@
     scroll-behavior: smooth;
     overflow-x: hidden;
   }
+  :root {
+    --gold: #C9A227;
+  }
   body {
     @apply bg-bg text-ink font-body antialiased dark:bg-bg-dark dark:text-ink-light;
     overflow-x: hidden;
@@ -71,5 +74,77 @@
   }
   .input-error {
     @apply border-error focus:border-error focus:outline-error/40;
+  }
+}
+
+/* ── Crochet / stitching motion, used by components/craft/Stitch.tsx ── */
+
+@keyframes stitch-sew {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes stitch-knot-in {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.6); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes stitch-travel {
+  0% { stroke-dashoffset: 1000; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.stitch-svg .stitch-path {
+  clip-path: inset(0 100% 0 0);
+}
+
+.stitch-svg[data-sewn="true"] .stitch-path {
+  animation: stitch-sew 1.5s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+.stitch-svg[data-sewn="true"] .stitch-path--slow {
+  animation-duration: 2.6s;
+}
+
+.stitch-svg .stitch-knot {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.stitch-svg[data-sewn="true"] .stitch-knot {
+  animation: stitch-knot-in 0.5s ease-out 1.4s forwards;
+}
+
+.stitch-svg .stitch-glint {
+  opacity: 0;
+}
+
+.stitch-svg[data-sewn="true"] .stitch-glint {
+  animation: stitch-travel 3.6s linear 2.6s infinite;
+}
+
+.stitch-underline {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 600ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.group:hover .stitch-underline,
+.group:focus-visible .stitch-underline {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitch-svg .stitch-path,
+  .stitch-svg .stitch-knot,
+  .stitch-svg .stitch-glint,
+  .stitch-underline {
+    animation: none !important;
+    transition: none;
+    clip-path: none;
+    opacity: 1;
   }
 }

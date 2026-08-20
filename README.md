@@ -13,22 +13,23 @@ signups are all read from / written to Supabase — nothing is hardcoded.
    3. `supabase/migrations/20260724_ecommerce.sql` (adds carts, orders, wishlists, blog_posts)
    4. `supabase/seed-blog.sql` (two starter blog posts, optional but recommended so `/blog` isn't empty)
    5. `supabase/seed-gift-finder-tags.sql` (tags the starter products so `/gift-finder` returns results)
-   6. `supabase/seed-placeholder-images.sql` (adds 2–3 placeholder photos per starter product so the
-      product gallery isn't empty — replace with real Supabase Storage URLs once you have actual
-      product photography, then remove `picsum.photos` from `next.config.js`)
-4. Go to **Project Settings → API** and copy:
+   6. `supabase/seed-real-product-photos.sql` (points 4 of the starter products at the real studio
+      photos already shipped in `public/images/seed/` — no Storage setup needed for these to show up)
+3. Go to **Project Settings → API** and copy:
    - `Project URL` → this is `NEXT_PUBLIC_SUPABASE_URL`
    - `anon public` key → this is `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `service_role` key → this is `SUPABASE_SERVICE_ROLE_KEY` (keep this secret — never put it in
      a client component or commit it to git)
-5. (Optional, for real product photos) Go to **Storage** → create a public bucket called
-   `product-images` → upload photos there → use the public URL in the `images` column of a product.
+4. For any *other* product photos: go to **Storage** → create a **public** bucket named exactly
+   `product-images`. Once that exists, the Admin → Products tab (see §3) can upload photos straight
+   to it — no manual dashboard work needed after this one-time step. Also set `ADMIN_PASSWORD` in
+   your `.env.local` / Vercel env vars, since that's what gates `/admin`.
 
 ## 2. Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the 3 Supabase values + your WhatsApp number
+cp .env.example .env.local   # then fill in the Supabase values, ADMIN_PASSWORD, and your WhatsApp number
 npm run dev
 ```
 
@@ -36,9 +37,14 @@ Visit `http://localhost:3000`.
 
 ## 3. Add/edit products
 
-Easiest path while you're small: use the Supabase **Table Editor** (Project → Table Editor →
-`products`) to add rows directly — no code changes needed, and it shows up on the site within
-the hour (pages revalidate every 60 minutes; refresh sooner by redeploying).
+Day to day, use **Admin → Products** (`/admin`, gated by `ADMIN_PASSWORD`): upload/remove photos,
+edit price, and toggle stock/featured/bestseller/new — all backed by Supabase Storage + the
+`products` table, no redeploy needed.
+
+For a brand-new product (name, description, category, etc.) — anything the Products tab doesn't
+cover yet — use the Supabase **Table Editor** (Project → Table Editor → `products`) directly. Pages
+revalidate every 60 minutes, so it appears on the site within the hour either way (refresh sooner
+by redeploying).
 
 ## 4. Deploy to Vercel (free tier)
 

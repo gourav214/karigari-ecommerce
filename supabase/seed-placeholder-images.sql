@@ -5,9 +5,10 @@
 --
 -- Run after seed.sql. Safe to re-run.
 --
--- IMPORTANT: replace these with real Supabase Storage URLs once actual
--- product photography exists — see README §1 for the Storage bucket setup —
--- then you can also remove the picsum.photos entry from next.config.js.
+-- NOTE: real on-brand studio photography now ships in /public/images/seed/
+-- — run supabase/seed-real-product-photos.sql instead of this one for the
+-- 4 products it covers. This file is still useful for any *other* seed
+-- product that doesn't have a real photo yet.
 
 update products
 set images = array[
