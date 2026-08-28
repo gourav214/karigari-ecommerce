@@ -16,12 +16,23 @@ export default function NewsletterTab() {
   const { authedFetch } = useAdminAuth();
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  function load() {
+    setLoading(true);
+    setLoadError(false);
+    authedFetch("/api/admin/newsletter")
+      .then((res) => {
+        if (!res.ok) throw new Error("request failed");
+        return res.json();
+      })
+      .then((data) => setSubscribers(data.subscribers ?? []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
-    authedFetch("/api/admin/newsletter")
-      .then((res) => res.json())
-      .then((data) => setSubscribers(data.subscribers ?? []))
-      .finally(() => setLoading(false));
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -40,6 +51,13 @@ export default function NewsletterTab() {
   }
 
   if (loading) return <TableSkeleton rows={4} cols={3} />;
+  if (loadError) {
+    return (
+      <EmptyState icon="⚠️" title="Couldn't load subscribers" description="Check your connection and try again.">
+        <button type="button" onClick={load} className="btn btn-outline mt-4">Retry</button>
+      </EmptyState>
+    );
+  }
 
   return (
     <div>

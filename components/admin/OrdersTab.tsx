@@ -20,14 +20,22 @@ export default function OrdersTab() {
   const { authedFetch } = useAdminAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   async function loadOrders() {
     setLoading(true);
-    const res = await authedFetch("/api/admin/orders");
-    if (res.ok) {
-      const data = await res.json();
-      setOrders(data.orders ?? []);
+    setLoadError(false);
+    try {
+      const res = await authedFetch("/api/admin/orders");
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data.orders ?? []);
+      } else {
+        setLoadError(true);
+      }
+    } catch {
+      setLoadError(true);
     }
     setLoading(false);
   }
@@ -39,18 +47,29 @@ export default function OrdersTab() {
 
   async function updateStatus(orderId: string, status: OrderStatus) {
     setUpdatingId(orderId);
-    const res = await authedFetch(`/api/admin/orders/${orderId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    try {
+      const res = await authedFetch(`/api/admin/orders/${orderId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+      }
+    } catch {
+      // swallow — the select simply reverts to its previous value on next render
     }
     setUpdatingId(null);
   }
 
   if (loading) return <TableSkeleton rows={5} cols={6} />;
+  if (loadError) {
+    return (
+      <EmptyState icon="⚠️" title="Couldn't load orders" description="Check your connection and try again.">
+        <button type="button" onClick={loadOrders} className="btn btn-outline mt-4">Retry</button>
+      </EmptyState>
+    );
+  }
   if (orders.length === 0) return <EmptyState icon="📦" title="No orders yet" />;
 
   return (
@@ -82,7 +101,7 @@ export default function OrdersTab() {
                   value={order.status}
                   disabled={updatingId === order.id}
                   onChange={(e) => updateStatus(order.id, e.target.value as OrderStatus)}
-                  className="rounded-sm border border-border bg-bg px-2 py-1.5 dark:bg-bg-dark"
+                  className="rounded-[2px] border border-border bg-bg px-2 py-1.5 dark:bg-bg-dark"
                 >
                   {STATUS_OPTIONS.map((s) => (
                     <option key={s} value={s}>

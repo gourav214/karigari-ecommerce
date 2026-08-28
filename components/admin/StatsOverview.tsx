@@ -15,13 +15,33 @@ interface Stats {
 export default function StatsOverview() {
   const { authedFetch } = useAdminAuth();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [loadError, setLoadError] = useState(false);
+
+  function load() {
+    setLoadError(false);
+    setStats(null);
+    authedFetch("/api/admin/stats")
+      .then((res) => {
+        if (!res.ok) throw new Error("request failed");
+        return res.json();
+      })
+      .then(setStats)
+      .catch(() => setLoadError(true));
+  }
 
   useEffect(() => {
-    authedFetch("/api/admin/stats")
-      .then((res) => res.json())
-      .then(setStats);
-  }, [authedFetch]);
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  if (loadError) {
+    return (
+      <p className="text-sm text-error">
+        Couldn&apos;t load stats.{" "}
+        <button type="button" onClick={load} className="link-gold">Retry</button>
+      </p>
+    );
+  }
   if (!stats) return <p className="text-ink-secondary">Loading…</p>;
 
   const cards = [

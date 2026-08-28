@@ -4,22 +4,21 @@ import type { Cart, CartItemVariant } from "@/types";
 async function getOrCreateCart(sessionId: string) {
   const supabase = createAdminSupabase();
 
-  const { data: existing } = await supabase
+  // Atomic get-or-create via upsert, rather than a separate select-then-
+  // insert — the previous check-then-insert had a real race: the initial
+  // cart load (on mount) and a fast first "Add to Bag" click can both miss
+  // the "does it exist" check at nearly the same moment, both try to
+  // insert, and the second one fails on the session_id unique constraint.
+  // `ignoreDuplicates: false` + `onConflict` makes this a genuine upsert:
+  // if the row already exists, this returns it instead of erroring.
+  const { data, error } = await supabase
     .from("carts")
-    .select("id")
-    .eq("session_id", sessionId)
-    .maybeSingle();
-
-  if (existing) return existing.id as string;
-
-  const { data: created, error } = await supabase
-    .from("carts")
-    .insert({ session_id: sessionId })
+    .upsert({ session_id: sessionId }, { onConflict: "session_id", ignoreDuplicates: false })
     .select("id")
     .single();
 
-  if (error || !created) throw new Error("Could not create cart");
-  return created.id as string;
+  if (error || !data) throw new Error("Could not create cart");
+  return data.id as string;
 }
 
 export async function getCart(sessionId: string): Promise<Cart | null> {

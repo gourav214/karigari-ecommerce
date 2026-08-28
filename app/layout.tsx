@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import CartDrawer from "@/components/CartDrawer";
-import { CartProvider } from "@/lib/context/CartContext";
-import { WishlistProvider } from "@/lib/context/WishlistContext";
 import { ToastProvider } from "@/lib/context/ToastContext";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import { SITE_URL, SITE_NAME } from "@/lib/constants/site";
 import { fontVariables } from "./fonts";
-import { createPublicSupabase } from "@/lib/supabase/public";
-import type { Category } from "@/types";
+
+// This is the TRUE root — shared by the storefront AND /admin. It only
+// holds what both genuinely need: <html>/<body>, site-wide SEO defaults,
+// and ToastProvider (admin's Products/Reviews tabs call useToast() too).
+// Everything else that used to live here — Navbar, Footer, the cart/
+// wishlist drawers and their providers — is storefront-only chrome, and
+// now lives in app/(site)/layout.tsx instead, so /admin no longer
+// inherits a customer-facing header and footer it has no use for.
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -58,15 +58,7 @@ export const viewport = {
   themeColor: "#004B49"
 };
 
-export const revalidate = 3600; // categories change rarely — cache the nav/footer query
-
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createPublicSupabase();
-  const { data: categories } = await supabase
-    .from("categories")
-    .select("*")
-    .order("sort_order");
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
       <head>
@@ -86,17 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <ToastProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <Navbar categories={(categories as Category[] | null) ?? []} />
-              <main id="main">{children}</main>
-              <Footer categories={(categories as Category[] | null) ?? []} />
-              <WhatsAppButton />
-              <CartDrawer />
-            </WishlistProvider>
-          </CartProvider>
-        </ToastProvider>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

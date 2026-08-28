@@ -3,11 +3,11 @@
 import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import { Check, MessageCircle, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import type { Product } from "@/types";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { useCart } from "@/lib/context/CartContext";
-import { useToast } from "@/lib/context/ToastContext";
 import WishlistButton from "./WishlistButton";
 import ProductImagePlaceholder from "./ProductImagePlaceholder";
 import StarRating from "./StarRating";
@@ -15,7 +15,6 @@ import { WHATSAPP_NUMBER } from "@/lib/constants/site";
 
 function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
-  const { showToast } = useToast();
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,6 +28,15 @@ function ProductCard({ product }: { product: Product }) {
     product.original_price && product.original_price > (product.price ?? 0)
       ? Math.round(((product.original_price - (product.price ?? 0)) / product.original_price) * 100)
       : 0;
+
+  // .btn is deliberately generous (min-w-[120px], px-7) for hero/form
+  // buttons — right everywhere else, but on a 2-column mobile grid a
+  // card's content area is only ~120px wide *after* its own padding, so
+  // that minimum width plus padding was forcing these buttons (and the
+  // card along with them) wider than their grid cell. Scoped override,
+  // not a change to .btn itself, which stays correct for its other uses.
+  const cardBtnClass =
+    "btn w-full !min-w-0 !px-3 !text-[11px] !tracking-[0.04em] sm:!px-5 sm:!text-xs sm:!tracking-[0.08em]";
 
   // One badge only, by priority — not all five at once. Cluttering every
   // card with Bestseller + Limited + New + Custom Order badges is exactly
@@ -46,12 +54,16 @@ function ProductCard({ product }: { product: Product }) {
 
   async function quickAdd() {
     setAdding(true);
-    await addItem(product.id, 1);
+    try {
+      await addItem(product.id, 1);
+      setJustAdded(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setJustAdded(false), 2000);
+    } catch {
+      // addItem already showed an error toast — nothing more to do here,
+      // just don't show the "Added" success state.
+    }
     setAdding(false);
-    showToast(`${product.name} added to your bag`);
-    setJustAdded(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setJustAdded(false), 2000);
   }
 
   return (
@@ -69,7 +81,9 @@ function ProductCard({ product }: { product: Product }) {
                 alt={product.name}
                 fill
                 sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className="object-cover transition-opacity duration-500 group-hover:opacity-0 motion-reduce:transition-none"
+                className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${
+                  product.images[1] ? "group-hover:opacity-0" : ""
+                }`}
               />
               {/* Alternate view: crossfades in on hover if a second photo exists */}
               {product.images[1] && (
@@ -146,39 +160,51 @@ function ProductCard({ product }: { product: Product }) {
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline w-full"
+              className={`${cardBtnClass} btn-outline`}
             >
-              <MessageCircle size={15} aria-hidden="true" />
-              Ask on WhatsApp
+              <MessageCircle size={13} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Ask on WhatsApp</span>
             </a>
           ) : needsChoice ? (
             <Link
               href={`/products/${product.slug}`}
-              className="btn btn-outline w-full"
+              className={`${cardBtnClass} btn-outline`}
               aria-label={`Choose options for ${product.name}`}
             >
-              <SlidersHorizontal size={15} aria-hidden="true" />
-              Choose options
+              <SlidersHorizontal size={13} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Choose options</span>
             </Link>
           ) : isCartable ? (
-            <button
+            <motion.button
               type="button"
               disabled={adding}
               onClick={quickAdd}
-              className="btn btn-primary w-full"
+              whileTap={{ scale: 0.96 }}
+              className={`${cardBtnClass} btn-primary`}
             >
-              {justAdded ? <Check size={15} aria-hidden="true" /> : <ShoppingBag size={15} aria-hidden="true" />}
-              {justAdded ? "Added to Bag" : adding ? "Adding…" : "Add to Bag"}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={justAdded ? "added" : adding ? "adding" : "idle"}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15 }}
+                  className="inline-flex min-w-0 items-center gap-1.5"
+                >
+                  {justAdded ? <Check size={13} className="shrink-0" aria-hidden="true" /> : <ShoppingBag size={13} className="shrink-0" aria-hidden="true" />}
+                  <span className="truncate">{justAdded ? "Added to Bag" : adding ? "Adding…" : "Add to Bag"}</span>
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
           ) : (
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline w-full"
+              className={`${cardBtnClass} btn-outline`}
             >
-              <MessageCircle size={15} aria-hidden="true" />
-              Inquire on WhatsApp
+              <MessageCircle size={13} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Inquire on WhatsApp</span>
             </a>
           )}
         </div>

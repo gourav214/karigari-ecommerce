@@ -16,6 +16,7 @@ export default function ImageUploader({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -23,21 +24,26 @@ export default function ImageUploader({
     setError(null);
 
     const uploaded: string[] = [];
-    for (const file of Array.from(files)) {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await authedFetch("/api/admin/upload", { method: "POST", body: form });
-      const data = await res.json();
-      if (res.ok) {
-        uploaded.push(data.url);
-      } else {
-        setError(data.error ?? "Upload failed");
-        break;
+    try {
+      for (const file of Array.from(files)) {
+        const form = new FormData();
+        form.append("file", file);
+        const res = await authedFetch("/api/admin/upload", { method: "POST", body: form });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          uploaded.push(data.url);
+        } else {
+          setError(data.error ?? "Upload failed");
+          break;
+        }
       }
+    } catch {
+      setError("Could not reach the server — check your connection and try again");
+    } finally {
+      if (uploaded.length > 0) onChange([...images, ...uploaded]);
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
     }
-    if (uploaded.length > 0) onChange([...images, ...uploaded]);
-    setUploading(false);
-    if (inputRef.current) inputRef.current.value = "";
   }
 
   function removeImage(url: string) {
@@ -46,18 +52,37 @@ export default function ImageUploader({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          handleFiles(e.dataTransfer.files);
+        }}
+        className={`flex flex-wrap gap-3 rounded-[2px] p-2 transition-colors ${
+          dragOver ? "bg-primary-50 outline outline-2 outline-dashed outline-primary" : ""
+        }`}
+      >
         {images.map((url) => (
           <div key={url} className="group relative h-20 w-20 shrink-0 overflow-hidden border border-border">
             <Image src={url} alt="" fill sizes="80px" className="object-cover" />
-            <button
-              type="button"
-              onClick={() => removeImage(url)}
-              aria-label="Remove image"
-              className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center bg-bg/90 text-error opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              <X size={12} aria-hidden="true" />
-            </button>
+            {/* Hover overlay covers the whole thumbnail, not just a small
+                corner button — easier to hit, and reads as "this image is
+                editable" rather than "here's a tiny delete icon". */}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100">
+              <button
+                type="button"
+                onClick={() => removeImage(url)}
+                aria-label="Remove image"
+                className="flex h-7 w-7 items-center justify-center bg-bg text-error"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         ))}
         <button
@@ -70,6 +95,7 @@ export default function ImageUploader({
           <span className="text-[10px]">{uploading ? "Uploading…" : "Add photo"}</span>
         </button>
       </div>
+      <p className="mt-1.5 text-[11px] text-ink-secondary">Drag photos in, or click to browse.</p>
       <input
         ref={inputRef}
         type="file"

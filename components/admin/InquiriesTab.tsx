@@ -20,16 +20,34 @@ export default function InquiriesTab() {
   const { authedFetch } = useAdminAuth();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  function load() {
+    setLoading(true);
+    setLoadError(false);
+    authedFetch("/api/admin/inquiries")
+      .then((res) => {
+        if (!res.ok) throw new Error("request failed");
+        return res.json();
+      })
+      .then((data) => setInquiries(data.inquiries ?? []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
-    authedFetch("/api/admin/inquiries")
-      .then((res) => res.json())
-      .then((data) => setInquiries(data.inquiries ?? []))
-      .finally(() => setLoading(false));
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading) return <TableSkeleton rows={4} cols={3} />;
+  if (loadError) {
+    return (
+      <EmptyState icon="⚠️" title="Couldn't load inquiries" description="Check your connection and try again.">
+        <button type="button" onClick={load} className="btn btn-outline mt-4">Retry</button>
+      </EmptyState>
+    );
+  }
   if (inquiries.length === 0) return <EmptyState icon="💌" title="No custom-order inquiries yet" />;
 
   return (

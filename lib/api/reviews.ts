@@ -7,11 +7,17 @@ export async function getReviewsForProduct(productId: string) {
   // need the service-role client. (Fixed while adding the batch function
   // below, which was written correctly the first time — this one had been
   // using the admin client unnecessarily.)
+  //
+  // is_verified=true is required here — without it, every submitted review
+  // (including spam, before any moderation) displayed publicly and counted
+  // toward the average rating the moment it was submitted. See
+  // components/admin/ReviewsTab.tsx for the moderation UI that sets this flag.
   const supabase = createPublicSupabase();
   const { data, error } = await supabase
     .from("reviews")
     .select("*")
     .eq("product_id", productId)
+    .eq("is_verified", true)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error("Could not load reviews");
@@ -40,7 +46,8 @@ export async function getRatingSummaries(
   const { data, error } = await supabase
     .from("reviews")
     .select("product_id, rating")
-    .in("product_id", productIds);
+    .in("product_id", productIds)
+    .eq("is_verified", true);
 
   if (error) return {};
 

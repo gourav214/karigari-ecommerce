@@ -46,17 +46,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = useCallback(
     async (productId: string, quantity = 1, variant?: CartItemVariant) => {
       const sessionId = getClientSessionId();
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, productId, quantity, variant })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setCart(data.cart);
-        setDrawerOpen(true);
-        showToast("Added to cart");
+      let res: Response;
+      try {
+        res = await fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, productId, quantity, variant })
+        });
+      } catch {
+        showToast("Couldn't reach the server — check your connection", "error");
+        throw new Error("network error");
       }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error ?? "Couldn't add that to your cart", "error");
+        throw new Error(data.error ?? "Could not add to cart");
+      }
+      const data = await res.json();
+      setCart(data.cart);
+      setDrawerOpen(true);
+      showToast("Added to cart");
     },
     [showToast]
   );

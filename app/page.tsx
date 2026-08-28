@@ -8,6 +8,7 @@ import { getRatingSummaries, attachRatings } from "@/lib/api/reviews";
 import NewsletterForm from "@/components/NewsletterForm";
 import Reveal from "@/components/Reveal";
 import { StitchDivider, StitchRule, StitchUnderline } from "@/components/craft/Stitch";
+import VideoShowcase from "@/components/VideoShowcase";
 import { Sparkles, Truck, Heart } from "lucide-react";
 
 export const metadata = buildMetadata({
@@ -100,7 +101,7 @@ export default async function HomePage() {
 
       <StitchDivider className="pt-10 md:pt-14" label="Our Collections" />
 
-      <section className="container-page py-16 md:py-24">
+      <section className="container-page pb-16 pt-10 md:pb-24 md:pt-14">
         <h2 className="text-center">Shop by category</h2>
         <div className="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {(categories as Category[] | null)?.map((cat) => (
@@ -130,6 +131,28 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <StitchDivider className="pt-10 md:pt-14" label="From Hook to Home" />
+
+      <section className="container-page pb-16 pt-10 md:pb-24 md:pt-14">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="eyebrow justify-center">Watch it come together</span>
+          <h2 className="mt-2">Every piece, stitch by stitch</h2>
+          <p className="mt-3 text-ink-secondary">
+            From the first loop on the hook to the piece that leaves our studio — nothing here is
+            machine-made.
+          </p>
+        </div>
+        <div className="mt-10">
+          <VideoShowcase
+            src="/videos/crocheting-doll-dress.mp4"
+            poster="/images/seed/crocheting-doll-dress-poster.jpg"
+            eyebrow="Filmed in the studio"
+            title="Crocheting a miniature doll dress"
+            caption="Real footage from our workbench — no two pieces come out quite the same."
+          />
+        </div>
+      </section>
+
       <section className="border-t border-border bg-surface py-16 dark:bg-surface-dark md:py-24">
         <div className="container-page">
           <h2 className="text-center">Bestsellers &amp; new arrivals</h2>
@@ -144,7 +167,7 @@ export default async function HomePage() {
 
       <StitchDivider className="pt-10 md:pt-14" label="Stitch by Stitch" />
 
-      <section className="py-16 md:py-24">
+      <section className="pb-16 pt-10 md:pb-24 md:pt-14">
         <div className="container-page">
           <h2 className="text-center">Why Karigari by Radha Rani</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-3">

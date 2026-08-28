@@ -11,6 +11,9 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   if (!isAuthorizedAdmin(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (!z.string().uuid().safeParse(params.id).success) {
+    return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);

@@ -2,8 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-const STORAGE_KEY = "karigari_admin_pw";
-
 interface AdminAuthValue {
   authenticated: boolean;
   checking: boolean;
@@ -16,61 +14,80 @@ interface AdminAuthValue {
 const AdminAuthContext = createContext<AdminAuthValue | null>(null);
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
-  const [password, setPassword] = useState<string | null>(null);
   const [authenticated, setAuthenticated] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const verify = useCallback(async (pw: string) => {
-    const res = await fetch("/api/admin/stats", { headers: { "x-admin-password": pw } });
-    return res.ok;
+  useEffect(() => {
+    // Hard timeout fail-safe — same pattern already used in Reveal.tsx and
+    // Stitch.tsx for the same underlying risk: anything gating a render on
+    // an async condition with no escape hatch can hang forever if that
+    // request never resolves for any reason (a stalled connection, a dev
+    // server hiccup). This guarantees "Checking session…" can never be a
+    // dead end — worst case, it resolves to "not authenticated" and shows
+    // the login form, which is also the safe default to fail toward.
+    let settled = false;
+    const failSafe = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        setAuthenticated(false);
+        setChecking(false);
+      }
+    }, 5000);
+
+    fetch("/api/admin/session")
+      .then((res) => res.json())
+      .then((data) => {
+        if (settled) return; // the timeout already fired and moved on
+        setAuthenticated(Boolean(data.authenticated));
+      })
+      .catch(() => {
+        if (!settled) setAuthenticated(false);
+      })
+      .finally(() => {
+        if (!settled) {
+          settled = true;
+          setChecking(false);
+        }
+        clearTimeout(failSafe);
+      });
+
+    return () => clearTimeout(failSafe);
   }, []);
 
-  useEffect(() => {
-    const stored = typeof window !== "undefined" ? window.sessionStorage.getItem(STORAGE_KEY) : null;
-    if (!stored) {
-      setChecking(false);
-      return;
-    }
-    verify(stored).then((ok) => {
-      if (ok) {
-        setPassword(stored);
+  const login = useCallback(async (pw: string) => {
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw })
+      });
+      if (res.ok) {
         setAuthenticated(true);
-      } else {
-        window.sessionStorage.removeItem(STORAGE_KEY);
-      }
-      setChecking(false);
-    });
-  }, [verify]);
-
-  const login = useCallback(
-    async (pw: string) => {
-      setError(null);
-      const ok = await verify(pw);
-      if (!ok) {
-        setError("Incorrect password.");
         return;
       }
-      window.sessionStorage.setItem(STORAGE_KEY, pw);
-      setPassword(pw);
-      setAuthenticated(true);
-    },
-    [verify]
-  );
-
-  const logout = useCallback(() => {
-    window.sessionStorage.removeItem(STORAGE_KEY);
-    setPassword(null);
-    setAuthenticated(false);
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? "Incorrect password.");
+    } catch {
+      setError("Could not reach the server — check your connection and try again.");
+    }
   }, []);
 
+  const logout = useCallback(() => {
+    setAuthenticated(false);
+    fetch("/api/admin/logout", { method: "POST" }).catch(() => {
+      // Best-effort — the client-side state is already logged out either way.
+    });
+  }, []);
+
+  // The session lives in an HttpOnly cookie the browser attaches
+  // automatically to same-origin requests, so this no longer needs to
+  // inject a password header — it's kept as a thin wrapper so existing
+  // call sites don't need to change.
   const authedFetch = useCallback(
-    (input: string, init: RequestInit = {}) =>
-      fetch(input, {
-        ...init,
-        headers: { ...init.headers, "x-admin-password": password ?? "" }
-      }),
-    [password]
+    (input: string, init: RequestInit = {}) => fetch(input, init),
+    []
   );
 
   return (

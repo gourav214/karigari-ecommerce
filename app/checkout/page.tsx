@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "@/lib/context/CartContext";
@@ -9,11 +8,11 @@ import { getClientSessionId } from "@/lib/utils/getClientSessionId";
 import { formatPrice } from "@/lib/utils/formatPrice";
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const { cart, subtotal } = useCart();
   const { showToast } = useToast();
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [orderConfirmUrl, setOrderConfirmUrl] = useState<string | null>(null);
   const items = cart?.cart_items ?? [];
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -48,11 +47,17 @@ export default function CheckoutPage() {
       if (!res.ok) throw new Error(data.error ?? "Could not place order");
 
       setFallbackUrl(data.whatsappUrl);
+      setOrderConfirmUrl(`/orders/${data.order.id}?token=${data.orderToken}`);
       showToast("Order placed! Opening WhatsApp…");
+      // Deliberately no follow-up timed redirect here. `location.href` to a
+      // wa.me link behaves differently by platform — on desktop it usually
+      // navigates this tab away immediately (making any later `router.push`
+      // moot), but on mobile it can hand off to the WhatsApp app while this
+      // tab stays alive, in which case a timer-based redirect would jump
+      // the person to a different page later with no warning, whenever
+      // they happened to switch back. Showing a persistent link below
+      // instead means the person decides when to move on, on any platform.
       window.location.href = data.whatsappUrl;
-      // If the redirect is blocked (e.g. desktop popup blocker), the order
-      // confirmation link below stays visible as a fallback.
-      setTimeout(() => router.push(`/orders/${data.order.id}`), 1500);
     } catch {
       setStatus("error");
     }
@@ -102,7 +107,13 @@ export default function CheckoutPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium" htmlFor="deliveryDate">Needed by (optional)</label>
-              <input id="deliveryDate" name="deliveryDate" type="date" className="input" />
+              <input
+                id="deliveryDate"
+                name="deliveryDate"
+                type="date"
+                min={new Date().toISOString().slice(0, 10)}
+                className="input"
+              />
             </div>
             <label className="mt-8 flex items-center gap-2 text-sm">
               <input type="checkbox" name="giftWrap" className="h-5 w-5" /> Gift wrap this order
@@ -128,7 +139,16 @@ export default function CheckoutPage() {
               Order placed — if WhatsApp didn&apos;t open automatically,{" "}
               <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="link-gold">
                 tap here to send it
-              </a>.
+              </a>.{" "}
+              {orderConfirmUrl && (
+                <>
+                  You can also{" "}
+                  <Link href={orderConfirmUrl} className="link-gold">
+                    view your order confirmation
+                  </Link>{" "}
+                  any time.
+                </>
+              )}
             </p>
           )}
         </form>

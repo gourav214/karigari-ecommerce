@@ -3,31 +3,42 @@
 import Link from "next/link";
 import Image from "next/image";
 import { X, Minus, Plus } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/lib/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatPrice";
+import { useEscapeKey } from "@/lib/hooks/useEscapeKey";
 import EmptyState from "./EmptyState";
 
 export default function CartDrawer() {
   const { cart, isDrawerOpen, closeDrawer, updateQuantity, removeItem, subtotal } = useCart();
   const items = cart?.cart_items ?? [];
+  useEscapeKey(isDrawerOpen, closeDrawer);
 
   return (
-    <>
+    <AnimatePresence>
       {isDrawerOpen && (
-        <button
-          aria-label="Close cart"
-          onClick={closeDrawer}
-          className="fixed inset-0 z-[250] bg-black/30"
-        />
-      )}
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Shopping cart"
-        className={`fixed right-0 top-0 z-[260] flex h-full w-full max-w-sm flex-col bg-bg shadow-xl transition-transform duration-200 dark:bg-bg-dark ${
-          isDrawerOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
+        <>
+          <motion.button
+            key="backdrop"
+            aria-label="Close cart"
+            onClick={closeDrawer}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[250] bg-black/30"
+          />
+          <motion.aside
+            key="drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping cart"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 340, damping: 34 }}
+            className="fixed right-0 top-0 z-[260] flex h-full w-full max-w-sm flex-col bg-bg shadow-xl dark:bg-bg-dark"
+          >
         <div className="flex items-center justify-between border-b border-border p-5">
           <h2 className="font-heading text-xl font-semibold text-primary-dark">Your Cart</h2>
           <button
@@ -114,7 +125,9 @@ export default function CartDrawer() {
             </Link>
           </div>
         )}
-      </aside>
-    </>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 }

@@ -5,7 +5,12 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    /* Deliberately NOT overflow-x: hidden here — that combination breaks
+       `position: sticky` for descendants (the header, in this app's case)
+       in Chrome/Firefox/Safari, because it changes html into a scroll
+       container instead of leaving the viewport as the sticky reference.
+       `overflow-x: hidden` on body below is enough to stop horizontal
+       scroll from any full-bleed decorative element. */
   }
   :root {
     --gold: #C9A227;
@@ -18,8 +23,19 @@
     @apply font-heading font-bold text-ink dark:text-ink-light;
   }
   @media (prefers-reduced-motion: reduce) {
+    /* Deliberately scoped, not a blanket kill-switch. An earlier version
+       of this rule was `*, *::before, *::after { animation-duration:
+       0.001ms !important; ... }` — that collapsed EVERY animation and
+       transition on the entire site (the stitch draw-in, video crossfade,
+       card hovers, drawer slides) to near-zero the moment a browser or OS
+       reports reduced motion, which is a very easy setting to have on
+       without realizing it. None of this site's motion is large-scale or
+       disorienting (no parallax, no autoplay carousels, no big
+       zoom/spin) — it's small, contained decoration, which is broadly
+       fine to keep even under this preference. What's still worth
+       respecting: smooth *scroll-jumping* specifically, since that one
+       genuinely can trigger vestibular discomfort. */
     html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
   }
 }
 
@@ -101,6 +117,18 @@
   clip-path: inset(0 100% 0 0);
 }
 
+/* Fail-safe default: if JS never confirms it can animate (or the element
+   was already on-screen at load), show the stitch fully drawn, static,
+   no clip — never permanently hidden waiting on JS that might not run. */
+.stitch-svg[data-sewn="static"] .stitch-path,
+.stitch-svg:not([data-sewn]) .stitch-path {
+  clip-path: none;
+}
+.stitch-svg[data-sewn="static"] .stitch-knot,
+.stitch-svg:not([data-sewn]) .stitch-knot {
+  opacity: 1;
+}
+
 .stitch-svg[data-sewn="true"] .stitch-path {
   animation: stitch-sew 1.5s cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
@@ -137,14 +165,25 @@
   clip-path: inset(0 0 0 0);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stitch-svg .stitch-path,
-  .stitch-svg .stitch-knot,
-  .stitch-svg .stitch-glint,
-  .stitch-underline {
-    animation: none !important;
-    transition: none;
-    clip-path: none;
-    opacity: 1;
+/* ── WhatsApp launcher avatar — blink + occasional wave ── */
+@keyframes avatar-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes avatar-wave {
+  0%, 45%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-14deg); }
+  20% { transform: rotate(10deg); }
+  30% { transform: rotate(-14deg); }
+  40% { transform: rotate(0deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-eyes {
+    animation: avatar-blink 4.5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .avatar-wave {
+    animation: avatar-wave 4.5s ease-in-out infinite;
   }
 }

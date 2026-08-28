@@ -7,6 +7,7 @@ import FilterSheet from "@/components/FilterSheet";
 import type { Category, Product } from "@/types";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getRatingSummaries, attachRatings } from "@/lib/api/reviews";
+import { sanitizeSearchTerm } from "@/lib/utils/sanitizeSearchTerm";
 
 export const metadata = buildMetadata({
   title: "All Products",
@@ -40,7 +41,8 @@ export default async function ProductsPage({
   if (activeCategory) query = query.eq("category_id", activeCategory.id);
 
   if (searchParams.q) {
-    query = query.or(`name.ilike.%${searchParams.q}%,description.ilike.%${searchParams.q}%`);
+    const q = sanitizeSearchTerm(searchParams.q);
+    if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
   }
 
   const activeBand = PRICE_BANDS.find((b) => b.id === searchParams.price);
@@ -184,7 +186,7 @@ export default async function ProductsPage({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <div className="mb-8 flex items-center justify-between gap-3 border-b border-border pb-4">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <p className="num text-xs text-ink-secondary">
               {productsWithRatings.length} piece{productsWithRatings.length === 1 ? "" : "s"}
               {searchParams.q ? ` for "${searchParams.q}"` : ""}

@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,6 +8,7 @@ import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/context/CartContext";
 import { useWishlist } from "@/lib/context/WishlistContext";
 import { WHATSAPP_NUMBER } from "@/lib/constants/site";
+import { useEscapeKey } from "@/lib/hooks/useEscapeKey";
 import type { Category } from "@/types";
 
 const NAV_LINKS = [
@@ -54,7 +56,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
         onMouseLeave={() => setMegaOpen(false)}
       >
         <div
-          className={`container-page flex items-center justify-between gap-4 transition-all duration-300 ${
+          className={`container-page flex items-center justify-between gap-2 transition-all duration-300 sm:gap-4 ${
             scrolled ? "h-16" : "h-20"
           }`}
         >
@@ -157,14 +159,16 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
         )}
       </header>
 
-      {menuOpen && (
-        <MobileMenu
-          categories={categories}
-          wishlistCount={wishlistItems.length}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
-      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+      <AnimatePresence>
+        {menuOpen && (
+          <MobileMenu
+            categories={categories}
+            wishlistCount={wishlistItems.length}
+            onClose={() => setMenuOpen(false)}
+          />
+        )}
+        {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+      </AnimatePresence>
     </>
   );
 }
@@ -186,8 +190,16 @@ function MobileMenu({
   wishlistCount: number;
   onClose: () => void;
 }) {
+  useEscapeKey(true, onClose);
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-bg dark:bg-bg-dark lg:hidden">
+    <motion.div
+      key="mobile-menu"
+      initial={{ x: "-100%" }}
+      animate={{ x: 0 }}
+      exit={{ x: "-100%" }}
+      transition={{ type: "spring", stiffness: 340, damping: 34 }}
+      className="fixed inset-0 z-[200] flex flex-col bg-bg dark:bg-bg-dark lg:hidden"
+    >
       <div className="flex h-20 items-center justify-between border-b border-border px-5">
         <span className="font-heading text-2xl font-bold text-primary-dark">Karigari</span>
         <button
@@ -273,21 +285,14 @@ function MobileMenu({
           WhatsApp Us
         </a>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const router = useRouter();
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscapeKey(true, onClose);
 
   function submit() {
     const q = query.trim();
@@ -296,8 +301,20 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[200] bg-bg/98 backdrop-blur dark:bg-bg-dark/98">
-      <div className="container-page max-w-[760px] pt-24">
+    <motion.div
+      key="search-overlay"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[200] bg-bg/98 backdrop-blur dark:bg-bg-dark/98"
+    >
+      <motion.div
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.05, duration: 0.25 }}
+        className="container-page max-w-[760px] pt-24"
+      >
         <div className="flex items-center gap-3 border-b border-primary/30 pb-4">
           <Search size={20} className="text-primary-dark" aria-hidden="true" />
           {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
@@ -324,7 +341,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
         <button type="button" onClick={submit} className="btn btn-primary mt-6">
           Search
         </button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

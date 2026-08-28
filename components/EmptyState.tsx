@@ -6,6 +6,7 @@ interface EmptyStateProps {
   description?: string;
   actionLabel?: string;
   actionHref?: string;
+  children?: React.ReactNode;
 }
 
 export default function EmptyState({
@@ -13,7 +14,8 @@ export default function EmptyState({
   title,
   description,
   actionLabel,
-  actionHref
+  actionHref,
+  children
 }: EmptyStateProps) {
   return (
     <div className="rounded-[2px] border border-border bg-surface p-10 text-center dark:bg-surface-dark">
@@ -25,6 +27,7 @@ export default function EmptyState({
           {actionLabel}
         </Link>
       )}
+      {children}
     </div>
   );
 }

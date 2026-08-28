@@ -1,12 +1,25 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getOrderById } from "@/lib/api/orders";
+import { verifyOrderToken } from "@/lib/utils/orderToken";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { buildWhatsAppLink } from "@/lib/constants/site";
 
 export const metadata: Metadata = { title: "Order Confirmation", robots: { index: false } };
 
-export default async function OrderConfirmationPage({ params }: { params: { id: string } }) {
+export default async function OrderConfirmationPage({
+  params,
+  searchParams
+}: {
+  params: { id: string };
+  searchParams: { token?: string };
+}) {
+  // The order id alone isn't a secret an attacker couldn't stumble onto —
+  // shared screenshots, browser history sync, a forwarded link. This page
+  // shows a customer's name, phone, and address, so it also requires the
+  // token issued at checkout, not just the id.
+  if (!verifyOrderToken(params.id, searchParams.token)) notFound();
+
   const order = await getOrderById(params.id);
   if (!order) notFound();
 

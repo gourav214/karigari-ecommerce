@@ -10,13 +10,17 @@ export async function GET(request: Request) {
   const supabase = createAdminSupabase();
 
   const [orders, inquiries, subscribers, pendingOrders] = await Promise.all([
-    supabase.from("orders").select("id, total", { count: "exact" }),
+    supabase.from("orders").select("id, total, status", { count: "exact" }),
     supabase.from("inquiries").select("id", { count: "exact", head: true }),
     supabase.from("newsletter_subscribers").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending")
   ]);
 
-  const totalRevenue = (orders.data ?? []).reduce((sum, o) => sum + Number(o.total ?? 0), 0);
+  // Cancelled orders were never fulfilled and shouldn't count as revenue —
+  // this previously summed every order regardless of status.
+  const totalRevenue = (orders.data ?? [])
+    .filter((o) => o.status !== "cancelled")
+    .reduce((sum, o) => sum + Number(o.total ?? 0), 0);
 
   return NextResponse.json({
     totalOrders: orders.count ?? 0,

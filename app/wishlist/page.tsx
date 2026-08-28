@@ -75,7 +75,11 @@ export default function WishlistPage() {
                   {product.pricing_model === "custom_quote" ? "Custom Quote" : formatPrice(product.price)}
                 </span>
                 {isCartable ? (
-                  <button type="button" onClick={() => addItem(product.id, 1)} className="btn btn-primary mt-2 w-full">
+                  <button
+                    type="button"
+                    onClick={() => addItem(product.id, 1).catch(() => {})}
+                    className="btn btn-primary mt-2 w-full"
+                  >
                     Add to Cart
                   </button>
                 ) : (

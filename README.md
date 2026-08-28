@@ -4,6 +4,31 @@ Mobile-first Next.js storefront with a live Supabase database and Vercel hosting
 Products, categories, custom-order inquiries, contact messages and newsletter
 signups are all read from / written to Supabase — nothing is hardcoded.
 
+## 0. Something not working? Start here.
+
+Visit **`/api/health`** in your browser (e.g. `http://localhost:3000/api/health`)
+before troubleshooting anything else — especially if Add to Bag, the wishlist
+heart, or checkout don't seem to do anything when clicked. It checks the three
+things that most commonly cause exactly that symptom and tells you which one:
+
+1. **Missing environment variables** — you haven't created `.env.local` yet, or
+   it's missing a value. Fix: see §1 below, then **fully restart** `npm run dev`
+   (env var changes don't take effect on a browser refresh alone).
+2. **A required database table doesn't exist** — usually means one of the SQL
+   files in §1 step 2 was never run against your actual Supabase project. The
+   response tells you exactly which table and which file to run.
+3. **Everything checks out** — if `/api/health` reports `"ok": true` and the
+   feature still doesn't work, visit **`/api/health/live-test`** next. That
+   endpoint actually performs a real Add to Bag and a real wishlist toggle
+   against your live database (then cleans up after itself) and reports
+   exactly which step, if any, fails. If it reports `"ok": true` too, the
+   server side is proven working — the problem is on the client (most
+   likely you're testing an older deployed copy than the one that fixed it,
+   or a JS error is stopping the click before it ever reaches the network).
+   At that point the browser console's exact error text (DevTools → F12 →
+   Console, click the button, read what appears) is the only thing left
+   that can pin it down further.
+
 ## 1. Set up Supabase (5–10 minutes)
 
 1. Go to [supabase.com](https://supabase.com) → **New project** (free tier is enough to start).
@@ -37,14 +62,12 @@ Visit `http://localhost:3000`.
 
 ## 3. Add/edit products
 
-Day to day, use **Admin → Products** (`/admin`, gated by `ADMIN_PASSWORD`): upload/remove photos,
-edit price, and toggle stock/featured/bestseller/new — all backed by Supabase Storage + the
-`products` table, no redeploy needed.
-
-For a brand-new product (name, description, category, etc.) — anything the Products tab doesn't
-cover yet — use the Supabase **Table Editor** (Project → Table Editor → `products`) directly. Pages
-revalidate every 60 minutes, so it appears on the site within the hour either way (refresh sooner
-by redeploying).
+Everything now happens in **Admin → Products** (`/admin`, gated by `ADMIN_PASSWORD`) — click
+**New Product** to create one (name, category, pricing, delivery timeline), then click into it to
+add photos, description, materials/colors/sizes/features, care instructions, and toggle
+stock/featured/bestseller/new. No Supabase table editing needed for day-to-day catalog work
+anymore. Pages revalidate every 60 minutes, so changes appear on the site within the hour either
+way (refresh sooner by redeploying).
 
 ## 4. Deploy to Vercel (free tier)
 
@@ -257,6 +280,7 @@ From a real debug/security pass — checked with actual code inspection, not ass
 
 - ✅ **Checked and clean:** every `dangerouslySetInnerHTML` in the codebase only renders `JSON.stringify()` of a programmatically-built JSON-LD object — never raw user text. No injection risk there.
 - ✅ **Checked and clean:** `sessionId` validation (`lib/utils/session.ts`) is intentionally checked in two places — it's the *only* validator for `GET` query params (which don't go through a Zod schema at all) and a defense-in-depth check on `POST` bodies. Looked redundant at a glance; isn't.
+- ✅ **Fixed:** admin auth used to store the raw `ADMIN_PASSWORD` in `sessionStorage` and re-send it as a header on every `/api/admin/*` request — readable by any XSS on the page. It now exchanges the password once, at login, for a signed HttpOnly cookie (`lib/utils/adminSession.ts`); the password itself never touches JS-accessible storage after that.
 - ⚠️ **Not fixed — genuinely open:** **no rate limiting on any API route.** Every `POST` endpoint (`/api/cart`, `/api/orders`, `/api/contact`, `/api/custom-orders`, `/api/newsletter`, `/api/reviews`, `/api/wishlist`) will accept unlimited requests from anyone. In practice this means someone could script thousands of fake orders, reviews, or newsletter signups, running up your Supabase usage and filling your admin dashboard with junk. I did not implement an in-memory rate limiter here because it wouldn't actually work — Vercel's serverless functions don't share memory between invocations, so an in-process counter resets constantly and gives false confidence. The real fix is [Vercel's built-in Firewall rate limiting](https://vercel.com/docs/security/vercel-firewall) (a few clicks, no code) or [Upstash Ratelimit](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview) (a few lines of code, needs a Redis instance). Do one of these before launch if the site gets any real traffic — it's the single most exploitable gap left in this codebase.
 
 ## 11. Project structure

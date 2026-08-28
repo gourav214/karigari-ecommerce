@@ -11,8 +11,8 @@ const postSchema = z.object({
 
 export async function GET(request: Request) {
   const productId = new URL(request.url).searchParams.get("productId");
-  if (!productId) {
-    return NextResponse.json({ error: "Missing productId" }, { status: 400 });
+  if (!productId || !z.string().uuid().safeParse(productId).success) {
+    return NextResponse.json({ error: "Missing or invalid productId" }, { status: 400 });
   }
 
   try {
