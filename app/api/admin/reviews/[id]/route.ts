@@ -7,7 +7,7 @@ const schema = z.object({ is_verified: z.boolean() });
 const idSchema = z.string().uuid();
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  if (!isAuthorizedAdmin(request)) {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!idSchema.safeParse(params.id).success) {
@@ -25,7 +25,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
-  if (!isAuthorizedAdmin(request)) {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!idSchema.safeParse(params.id).success) {

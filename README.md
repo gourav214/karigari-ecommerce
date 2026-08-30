@@ -4,6 +4,10 @@ Mobile-first Next.js storefront with a live Supabase database and Vercel hosting
 Products, categories, custom-order inquiries, contact messages and newsletter
 signups are all read from / written to Supabase — nothing is hardcoded.
 
+**Setting up Supabase for the first time?** See **`SUPABASE_SETUP.md`** — a
+focused, ordered checklist covering the database, storage, and your admin
+account. This README covers the rest of the project.
+
 ## 0. Something not working? Start here.
 
 Visit **`/api/health`** in your browser (e.g. `http://localhost:3000/api/health`)
@@ -31,30 +35,14 @@ things that most commonly cause exactly that symptom and tells you which one:
 
 ## 1. Set up Supabase (5–10 minutes)
 
-1. Go to [supabase.com](https://supabase.com) → **New project** (free tier is enough to start).
-2. Once it's created, open **SQL Editor** → run these files in order:
-   1. `supabase/schema.sql`
-   2. `supabase/seed.sql`
-   3. `supabase/migrations/20260724_ecommerce.sql` (adds carts, orders, wishlists, blog_posts)
-   4. `supabase/seed-blog.sql` (two starter blog posts, optional but recommended so `/blog` isn't empty)
-   5. `supabase/seed-gift-finder-tags.sql` (tags the starter products so `/gift-finder` returns results)
-   6. `supabase/seed-real-product-photos.sql` (points 4 of the starter products at the real studio
-      photos already shipped in `public/images/seed/` — no Storage setup needed for these to show up)
-3. Go to **Project Settings → API** and copy:
-   - `Project URL` → this is `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon public` key → this is `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` key → this is `SUPABASE_SERVICE_ROLE_KEY` (keep this secret — never put it in
-     a client component or commit it to git)
-4. For any *other* product photos: go to **Storage** → create a **public** bucket named exactly
-   `product-images`. Once that exists, the Admin → Products tab (see §3) can upload photos straight
-   to it — no manual dashboard work needed after this one-time step. Also set `ADMIN_PASSWORD` in
-   your `.env.local` / Vercel env vars, since that's what gates `/admin`.
+Full walkthrough (database, storage bucket, and creating your admin account) is in
+**`SUPABASE_SETUP.md`** — do that first, then come back here.
 
 ## 2. Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the Supabase values, ADMIN_PASSWORD, and your WhatsApp number
+cp .env.example .env.local   # then fill in the values from SUPABASE_SETUP.md
 npm run dev
 ```
 
@@ -62,7 +50,8 @@ Visit `http://localhost:3000`.
 
 ## 3. Add/edit products
 
-Everything now happens in **Admin → Products** (`/admin`, gated by `ADMIN_PASSWORD`) — click
+Everything now happens in **Admin → Products** (`/admin`, gated by real Supabase Auth — see
+`SUPABASE_SETUP.md` §3 for creating your account) — click
 **New Product** to create one (name, category, pricing, delivery timeline), then click into it to
 add photos, description, materials/colors/sizes/features, care instructions, and toggle
 stock/featured/bestseller/new. No Supabase table editing needed for day-to-day catalog work
@@ -280,7 +269,7 @@ From a real debug/security pass — checked with actual code inspection, not ass
 
 - ✅ **Checked and clean:** every `dangerouslySetInnerHTML` in the codebase only renders `JSON.stringify()` of a programmatically-built JSON-LD object — never raw user text. No injection risk there.
 - ✅ **Checked and clean:** `sessionId` validation (`lib/utils/session.ts`) is intentionally checked in two places — it's the *only* validator for `GET` query params (which don't go through a Zod schema at all) and a defense-in-depth check on `POST` bodies. Looked redundant at a glance; isn't.
-- ✅ **Fixed:** admin auth used to store the raw `ADMIN_PASSWORD` in `sessionStorage` and re-send it as a header on every `/api/admin/*` request — readable by any XSS on the page. It now exchanges the password once, at login, for a signed HttpOnly cookie (`lib/utils/adminSession.ts`); the password itself never touches JS-accessible storage after that.
+- ✅ **Fixed, then superseded:** admin auth used to store the raw `ADMIN_PASSWORD` in `sessionStorage` and re-send it as a header on every `/api/admin/*` request — readable by any XSS on the page. That was fixed with a signed HttpOnly cookie, and has since been replaced entirely by real Supabase Auth (see `SUPABASE_SETUP.md` §3) — `/admin` now uses actual email/password accounts and Supabase's own session handling, not a hand-rolled token scheme.
 - ⚠️ **Not fixed — genuinely open:** **no rate limiting on any API route.** Every `POST` endpoint (`/api/cart`, `/api/orders`, `/api/contact`, `/api/custom-orders`, `/api/newsletter`, `/api/reviews`, `/api/wishlist`) will accept unlimited requests from anyone. In practice this means someone could script thousands of fake orders, reviews, or newsletter signups, running up your Supabase usage and filling your admin dashboard with junk. I did not implement an in-memory rate limiter here because it wouldn't actually work — Vercel's serverless functions don't share memory between invocations, so an in-process counter resets constantly and gives false confidence. The real fix is [Vercel's built-in Firewall rate limiting](https://vercel.com/docs/security/vercel-firewall) (a few clicks, no code) or [Upstash Ratelimit](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview) (a few lines of code, needs a Redis instance). Do one of these before launch if the site gets any real traffic — it's the single most exploitable gap left in this codebase.
 
 ## 11. Project structure

@@ -268,7 +268,7 @@ function NewProductForm({
       </button>
       <p className="text-xs text-ink-secondary">
         This creates the product right away with a unique URL slug — add photos, description, and
-        the rest below once it's created.
+        the rest below once it&apos;s created.
       </p>
     </div>
   );

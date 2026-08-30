@@ -6,7 +6,7 @@ const MAX_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 export async function POST(request: Request) {
-  if (!isAuthorizedAdmin(request)) {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

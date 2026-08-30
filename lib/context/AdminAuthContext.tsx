@@ -6,7 +6,7 @@ interface AdminAuthValue {
   authenticated: boolean;
   checking: boolean;
   error: string | null;
-  login: (password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   authedFetch: (input: string, init?: RequestInit) => Promise<Response>;
 }
@@ -55,20 +55,20 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(failSafe);
   }, []);
 
-  const login = useCallback(async (pw: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     setError(null);
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: pw })
+        body: JSON.stringify({ email, password })
       });
       if (res.ok) {
         setAuthenticated(true);
         return;
       }
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? "Incorrect password.");
+      setError(data.error ?? "Incorrect email or password.");
     } catch {
       setError("Could not reach the server — check your connection and try again.");
     }

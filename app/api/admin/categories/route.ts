@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { isAuthorizedAdmin } from "@/lib/utils/adminAuth";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
-export async function GET(request: Request) {
-  if (!isAuthorizedAdmin(request)) {
+export async function GET() {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const supabase = createAdminSupabase();

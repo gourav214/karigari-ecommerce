@@ -103,7 +103,7 @@ export default function VideoShowcase({
         {failed && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-primary-dark/80 p-6 text-center text-white">
             <AlertCircle size={22} aria-hidden="true" />
-            <p className="text-sm">This video couldn't load.</p>
+            <p className="text-sm">This video couldn&apos;t load.</p>
             {errorDetail && <p className="max-w-xs text-xs text-white/70">{errorDetail}</p>}
             <button
               type="button"

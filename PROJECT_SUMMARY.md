@@ -53,11 +53,11 @@ entirely once the Next.js + Supabase build started; kept no code in common with 
   (and the `AggregateRating` JSON-LD), not something that pops in after a client fetch.
 
 ### Phase 4 — Admin Dashboard
-- `/admin` — password-gated (a single shared password checked via an `x-admin-password` header
-  against `ADMIN_PASSWORD`), with tabs for Orders (including status updates), Inquiries,
-  Newsletter (with CSV export), and a stats overview.
-- **Explicitly documented as a weak auth model** from the moment it was built — fine for one
-  owner checking orders, not real multi-user security. See "Known limitations" below.
+- `/admin` — gated by real Supabase Auth (email + password accounts, created by hand in the
+  Supabase dashboard — see `SUPABASE_SETUP.md` §3), with tabs for Products, Reviews, Orders
+  (including status updates), Inquiries, Newsletter (with CSV export), and a stats overview.
+- Originally a single shared password checked via a custom header; replaced with real Supabase
+  Auth sessions once multiple admin accounts and proper session handling were needed.
 
 ### Phase 5 — Blog
 - `blog_posts` table stores raw MDX text (not `.mdx` files on disk), compiled at request time via

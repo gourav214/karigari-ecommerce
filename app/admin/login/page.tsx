@@ -24,6 +24,7 @@ function AdminLoginForm() {
   const { login, error, authenticated, checking } = useAdminAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -31,7 +32,7 @@ function AdminLoginForm() {
 
   // Already signed in (a valid session cookie from earlier) — skip
   // straight past the login form instead of making the person re-enter
-  // the password.
+  // their password.
   useEffect(() => {
     if (!checking && authenticated) router.replace(next);
   }, [checking, authenticated, next, router]);
@@ -39,7 +40,7 @@ function AdminLoginForm() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitting(true);
-    await login(password);
+    await login(email, password);
     setSubmitting(false);
     // On success `authenticated` flips true and the effect above handles
     // the redirect — nothing else to do here on the happy path.
@@ -62,6 +63,19 @@ function AdminLoginForm() {
         <h1 className="text-2xl">Admin Login</h1>
         <p className="mt-1 text-sm text-ink-secondary">Karigari by Radha Rani dashboard</p>
         <div className="mt-6">
+          <label className="mb-1 block text-sm font-medium" htmlFor="admin-email">Email</label>
+          <input
+            id="admin-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input"
+            autoFocus
+            autoComplete="username"
+          />
+        </div>
+        <div className="mt-4">
           <label className="mb-1 block text-sm font-medium" htmlFor="admin-password">Password</label>
           <input
             id="admin-password"
@@ -70,7 +84,7 @@ function AdminLoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="input"
-            autoFocus
+            autoComplete="current-password"
           />
         </div>
         {error && (

@@ -38,7 +38,7 @@ const schema = z
   .refine((body) => Object.keys(body).length > 0, { message: "No editable fields provided" });
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  if (!isAuthorizedAdmin(request)) {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!z.string().uuid().safeParse(params.id).success) {

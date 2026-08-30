@@ -8,7 +8,7 @@ const schema = z.object({
 });
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  if (!isAuthorizedAdmin(request)) {
+  if (!(await isAuthorizedAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!z.string().uuid().safeParse(params.id).success) {
