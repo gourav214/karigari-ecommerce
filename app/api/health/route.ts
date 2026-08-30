@@ -72,7 +72,7 @@ export async function GET() {
     results[table] = { ok: !error, error: error?.message };
   }
 
-  const missingTables = requiredTables.filter((t) => !results[t.table].ok);
+  const missingTables = requiredTables.filter((t) => !results[t.table]?.ok);
 
   if (missingTables.length > 0) {
     return NextResponse.json(
